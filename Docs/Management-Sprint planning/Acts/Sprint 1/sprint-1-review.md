@@ -1,45 +1,87 @@
-# Sprint One: Sprint Review
+# SPRINT REVIEW MEETING MINUTES
 
-## 1. Sprint Goal
+**Project Name:** CivicTrack  
+**Sprint:** Sprint One  
+**Sprint Theme:** Project Planning and Analysis  
+**Sprint Start Date:** 19 November 2026  
+**Sprint End Date:** 25 November 2026  
+**Sprint Duration:** One Week  
+**Review Meeting Date:** Not separately recorded  
+**Document ID:** ACT-SR-001  
+**Last Updated:** 5 December 2026
 
-The goal of Sprint One was to establish the planning and analysis foundation for CivicTrack by defining the problem, objectives, project scope, system actors, and system requirements.
+## 1. Meeting Participants
 
-## 2. Work Completed
+| Role | Name |
+|---|---|
+| Product Owner | Seth Agyei |
+| Scrum Master | Cristian Camilo |
+| Developer | Seth Agyei |
 
-The following activities were recorded in the Sprint One GitHub backlog:
+## 2. Sprint Goal
 
-| GitHub Issue | Activity | Review Outcome |
-|---|---|---|
-| #1 | Project Planning and Analysis | Project planning and analysis activities were documented. |
-| #3 | Problem Statement and Objectives | The problem addressed by CivicTrack and its objectives were documented. |
-| #4 | Project Scope and Limitations | The project boundaries and limitations were established. |
-| #5 | Identify System Actors | The Administrator, User/Citizen, and Responsible Department Personnel were identified. |
-| #6 | Functional Requirements | The expected functions of the system were documented. |
-| #7 | Non-Functional Requirements | The quality and operational requirements were documented. |
+The objective of Sprint One was to establish the project foundation through the analysis and documentation of the CivicTrack problem, objectives, scope, system actors, and system requirements.
 
-## 3. Deliverables Available
+## 3. Sprint Backlog Review and Effort Summary
 
-The following documents are available under `Docs/Requirements/`:
+Effort was calculated based on the working hours allocated to each activity, at a rate of 30 effort points per hour.
 
-1. `General-Description-of-project.md`
-2. `Problem-Statements.md`
-3. `Objectives.md`
-4. `Project-Scope.md`
-5. `System-Actors.md`
-6. `Function-and-Non-Functional-Requirements.md`
+**Effort Points = Working Hours × 30**
 
-## 4. Sprint Review Outcome
+| No. | Activity | GitHub Issue | Hours | Effort Points | Recorded Status |
+|---|---|---|---:|---:|---|
+| 1 | Project Planning and Analysis (parent heading) | #1 | 0 | 0 | Done |
+| 2 | General Description of Project | #2 | 1 | 30 | Closed as not planned |
+| 3 | Problem Statement and Objectives | #3 | 2 | 60 | Done |
+| 4 | Project Scope and Limitations | #4 | 2 | 60 | Done |
+| 5 | Identification of System Actors | #5 | 2 | 60 | Done |
+| 6 | Functional Requirements | #6 | 1 | 30 | Done |
+| 7 | Non-Functional Requirements | #7 | 1 | 30 | Done |
+| | **Total** | | **9** | **270** | |
 
-The repository contains the core analysis documents required to establish the foundation of CivicTrack.
+**Note:** Issue #1 is the parent heading and carries no additional effort. Issue #2 was completed and its corresponding document exists in the repository, although its GitHub issue status is recorded as closed as not planned.
 
-The project has a clearly defined problem, objectives, scope, system actors, and requirements. The three main system actors are:
+## 4. Deliverables Produced
 
-- Administrator
-- User/Citizen
-- Responsible Department Personnel
+The Sprint One documentation was organised under the project's `Docs/Requirements/` directory.
 
-These deliverables provide a foundation for the next stage of the project: system modelling and database design.
+The deliverables include:
 
-## 5. Items Requiring Attention
+- `General-Description-of-project.md`
+- `Problem-Statements.md`
+- `Objectives.md`
+- `Project-Scope.md`
+- `System-Actors.md`
+- `Function-and-Non-Functional-Requirements.md`
 
-GitHub issue #2, General Description of Project, is marked as closed as not planned, although the corresponding project description document exists in the repository. Its tracking status should be reviewed to ensure consistency.
+These documents describe CivicTrack as a web-based civic engagement platform that enables citizens to report and track community issues, while administrators and responsible department personnel manage reports and provide progress updates.
+
+## 5. Review of System Actors
+
+The analysis identified three main system actors:
+
+1. **User/Citizen:** Registers, submits community issue reports, and tracks submitted reports.
+2. **Administrator:** Manages users, reviews reports, assigns reports to responsible departments or personnel, and oversees the reporting process.
+3. **Responsible Department Personnel:** Handles assigned reports, provides progress updates, and updates report statuses.
+
+## 6. GitHub Tracking and Observations
+
+Sprint One activities were tracked using GitHub Issues and the GitHub Project board.
+
+The parent planning issue (#1) and issues #3–#7 were recorded as Done. Issue #2, General Description of Project, was closed as not planned, although a corresponding project description document exists in the repository.
+
+The status of issue #2 requires reconciliation with the existing documentation to ensure that the project board accurately reflects the completed work.
+
+The GitHub issue closure activity continued beyond the stated sprint end date. The official Sprint One period remains 19–25 November 2026.
+
+## 7. Sprint Review Outcome
+
+Sprint One established the project analysis and requirements foundation for CivicTrack. The documentation provides a basis for the next stage of the project, which focuses on system modelling and design.
+
+The total recorded effort was 9 working hours, equivalent to 270 effort points.
+
+No formal Product Owner acceptance comments or meeting feedback were separately recorded.
+
+## 8. Next Steps
+
+The next sprint will focus on system design and modelling activities, including the preparation of relevant diagrams such as use case, activity, sequence, and entity relationship diagrams.

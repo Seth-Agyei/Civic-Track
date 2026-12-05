@@ -1,42 +1,85 @@
-# Sprint One: Project Planning and Analysis
+# SPRINT PLANNING MEETING MINUTES
 
-## 1. Sprint Goal
+**Project Name:** CivicTrack  
+**Sprint:** Sprint One  
+**Sprint Theme:** Project Planning and Analysis  
+**Sprint Start Date:** 19 November 2026  
+**Sprint End Date:** 25 November 2026  
+**Sprint Duration:** One Week  
+**Planning Meeting Date:** Not separately recorded  
+**Document ID:** ACT-SP-001  
+**Last Updated:** 5 December 2026
 
-The goal of Sprint One was to establish a clear foundation for CivicTrack by analysing the problem the project intends to address, defining the project objectives and scope, identifying the system actors, and documenting the functional and non-functional requirements.
+## 1. Meeting Participants
 
-## 2. Sprint Backlog
+| Role | Name |
+|---|---|
+| Product Owner | Seth Agyei |
+| Scrum Master | Cristian Camilo |
+| Developer | Seth Agyei |
 
-The following activities formed the Sprint One backlog:
+## 2. Sprint Goal
 
-| GitHub Issue | Activity | Expected Outcome |
-|---|---|---|
-| #1 | Project Planning and Analysis | Establish the direction and foundation of the project. |
-| #2 | General Description of Project | Describe CivicTrack and its purpose. |
-| #3 | Problem Statement and Objectives | Define the problem and project objectives. |
-| #4 | Project Scope and Limitations | Establish project boundaries and limitations. |
-| #5 | Identify System Actors | Identify the actors and their responsibilities. |
-| #6 | Functional Requirements | Document the functions the system must perform. |
-| #7 | Non-Functional Requirements | Document the quality and operational requirements. |
+The goal of Sprint One was to establish the foundation of the CivicTrack project by identifying the problem being addressed, defining the project objectives, establishing the project scope and limitations, identifying the system actors, and documenting the functional and non-functional requirements.
 
-## 3. Planned Activities
+## 3. Sprint Backlog and Effort Estimation
 
-1. Analyse the challenges citizens face when reporting and tracking community problems.
-2. Define the purpose and objectives of CivicTrack.
-3. Establish the project scope and limitations.
-4. Identify the system actors and their responsibilities.
-5. Document the functional requirements.
-6. Document the non-functional requirements.
-7. Organise the project analysis documents in the GitHub repository.
+Effort was estimated based on the number of working hours allocated to each activity, using a rate of 30 effort points per hour.
 
-## 4. Expected Deliverables
+**Effort Points = Working Hours × 30**
 
-- General description of CivicTrack.
-- Problem statement and project objectives.
+| No. | Activity | GitHub Issue | Hours | Effort Points |
+|---|---|---|---:|---:|
+| 1 | Project Planning and Analysis (parent heading) | #1 | 0 | 0 |
+| 2 | General Description of Project | #2 | 1 | 30 |
+| 3 | Problem Statement and Objectives | #3 | 2 | 60 |
+| 4 | Define Project Scope and Limitations | #4 | 2 | 60 |
+| 5 | Define and Identify System Actors | #5 | 2 | 60 |
+| 6 | Document Functional Requirements | #6 | 1 | 30 |
+| 7 | Document Non-Functional Requirements | #7 | 1 | 30 |
+| | **Total** | | **9** | **270** |
+
+**Note:** Issue #1 is the parent heading and does not represent additional work. Issue #2 was completed, although GitHub currently records it as closed as not planned.
+
+## 4. Planned Deliverables
+
+- General description of the CivicTrack project.
+- Project problem statement.
+- General and specific project objectives.
 - Project scope and limitations.
-- System actors and their responsibilities.
-- Functional requirements.
-- Non-functional requirements.
+- Identification and description of system actors.
+- Functional requirements documentation.
+- Non-functional requirements documentation.
 
-## 5. Definition of Completion
+## 5. Roles and Responsibilities
 
-Sprint One would be considered complete when the project problem, objectives, scope, actors, functional requirements, and non-functional requirements had been analysed and documented in the project repository.
+**Product Owner – Seth Agyei**
+- Define the project vision and objectives.
+- Establish and clarify project requirements.
+- Ensure that the project addresses the identified civic reporting problem.
+
+**Scrum Master – Cristian Camilo**
+- Provide Scrum guidance and support.
+- Help maintain the Scrum process and its principles.
+
+**Developer – Seth Agyei**
+- Carry out project analysis and documentation activities.
+- Create and maintain project documentation.
+- Update and track work through the GitHub Project board.
+
+## 6. Tools and Resources
+
+- GitHub repository for source control and project documentation.
+- GitHub Projects for task tracking and sprint management.
+- Markdown files for project documentation.
+
+**Repository:** https://github.com/Seth-Agyei/Civic-Track
+
+**GitHub Project Board:** https://github.com/users/Seth-Agyei/projects/1/views/1
+
+## 7. Sprint Planning Outcome
+
+Sprint One was planned as a one-week sprint focused on project planning and analysis. The activities established the initial requirements and boundaries of CivicTrack and provided a foundation for the subsequent design and development stages.
+
+The total estimated effort was 9 working hours, equivalent to 270 effort points.
+
