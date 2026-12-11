@@ -36,10 +36,10 @@ The following technologies have been selected for the CivicTrack backend:
 
 | Component | Technology |
 |---|---|
-| Frontend | React.js + TypeScript |
+| Frontend | React.js + JavaScript |
 | Backend Runtime | Node.js |
 | Backend Framework | Express.js |
-| Backend Language | TypeScript |
+| Backend Language | JavaScript |
 | Database | PostgreSQL |
 | Geographic Extension | PostGIS |
 | Image Storage | Cloudinary |
@@ -52,7 +52,7 @@ The following technologies have been selected for the CivicTrack backend:
 
 **Express.js:** Provides a lightweight framework for building REST APIs and handling HTTP requests.
 
-**TypeScript:** Provides static typing and helps improve code organization and error detection.
+**Javascrpit:** It enables the development of the CivicTrack backend using Node.js and Express.js.
 
 **PostgreSQL:** Provides a reliable relational database for managing CivicTrack's structured data.
 
@@ -81,7 +81,7 @@ The following issues have been created and assigned to Sprint 3.
 ### Issue 1: Select and Document Backend Technology
 - Select Node.js as the backend runtime.
 - Select Express.js as the backend framework.
-- Select TypeScript as the backend programming language.
+- Select JavaScript as the backend programming language.
 - Confirm PostgreSQL as the database.
 - Document the reasons for the selection.
 
@@ -90,7 +90,6 @@ The following issues have been created and assigned to Sprint 3.
 ### Issue 2: Set Up Backend Project Structure
 - Create a dedicated backend directory.
 - Initialize the Node.js project.
-- Configure TypeScript.
 - Install Express.js.
 - Create the application entry point.
 - Organize the backend folders.
