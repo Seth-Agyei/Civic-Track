@@ -1,0 +1,54 @@
+
+services:
+  civictrack-db:
+    image: postgres:16
+    container_name: civictrack-db
+    restart: always
+    command: ["postgres", "-c", "timezone=UTC", "-c", "log_timezone=UTC"]
+    environment:
+      TZ: UTC
+      PGTZ: UTC
+      PGPORT: ${DB_CONTAINER_PORT}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:${DB_CONTAINER_PORT}"
+    volumes:
+      - civictrack_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} -p $${PGPORT}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - civictrack-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: civictrack-pgadmin
+    restart: always
+    environment:
+      TZ: UTC
+      PGADMIN_LISTEN_PORT: ${PGADMIN_CONTAINER_PORT}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORT}:${PGADMIN_CONTAINER_PORT}"
+    volumes:
+      - civictrack_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      civictrack-db:
+        condition: service_healthy
+    networks:
+      - civictrack-network
+
+volumes:
+  civictrack_pg_data:
+  civictrack_pgadmin_data:
+
+networks:
+  civictrack-network:
+    driver: bridge
