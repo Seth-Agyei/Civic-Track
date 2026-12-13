@@ -1,6 +1,6 @@
 
 // Import the Sequelize instance from the database connection library
-import { sequelize } from '../../libraries/dbconnection.js';
+import { sequelize } from '../../libraries/DBConnections.js';
 
 // Import DataTypes from sequelize to define column types
 import { DataTypes } from 'sequelize';

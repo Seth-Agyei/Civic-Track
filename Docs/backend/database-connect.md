@@ -29,7 +29,7 @@ Port mapping:
 ## 5. Sequelize Connection
 The database connection is implemented in:
 
-`src/libraries/dbconnection.js`
+`src/libraries/DBConnections.js`
 
 The Sequelize instance uses the database credentials and settings from the central configuration file.
 
