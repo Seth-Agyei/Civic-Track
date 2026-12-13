@@ -1,0 +1,43 @@
+
+name: CivicTrack Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - CT-S3-BE-23-implement-database-schema
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  backend-check:
+    name: Backend Installation and Syntax Check
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check JavaScript syntax
+        run: |
+          find . -type f \( -name "*.js" -o -name "*.cjs" \) \
+            -not -path "./node_modules/*" \
+            -print0 | xargs -0 -r -n1 node --check
