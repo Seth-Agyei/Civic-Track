@@ -1,22 +1,12 @@
 
-// Import the database connection to test 
+// Import the database connection to test
 import { testConnection } from './libraries/DBConnections.js';
 
+// Import the function that defines model associations
+import { setAssociations } from './db/models/associations.js';
 
+// Register all model associations
+setAssociations();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Test database connection
-// Call the function to ensure the database connection is working
+// Test the database connection
 testConnection();
