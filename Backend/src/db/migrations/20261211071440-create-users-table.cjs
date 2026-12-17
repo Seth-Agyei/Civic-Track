@@ -68,6 +68,16 @@ module.exports = {
         allowNull: false,
       },
 
+      // Define the 'status' column
+        status: {
+      // VARCHAR(20) type
+        type: Sequelize.STRING(20),
+      // This field cannot be null
+         allowNull: false,
+      // New users are active by default
+          defaultValue: 'active',
+},
+
       // Define the 'created_at' column
       created_at: {
         // TIMESTAMPTZ type
