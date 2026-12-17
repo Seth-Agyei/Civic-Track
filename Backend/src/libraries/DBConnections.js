@@ -26,7 +26,7 @@ export const sequelize = new Sequelize(
 );
 
 
-export const testConnection = async (next) => {
+export const testConnection = async () => {
   try {
     // attempt to authenticate the connection
     await sequelize.authenticate();
@@ -34,5 +34,12 @@ export const testConnection = async (next) => {
   } catch (err) {
     // Log an error message if the connections fails
     console.error('Impossible to connect the database:', err);
+
+
+    // Pass the error back to the calling function
+    throw err;
+
   }
+
+
 };
