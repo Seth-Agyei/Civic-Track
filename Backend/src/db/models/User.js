@@ -65,6 +65,13 @@ export const User = sequelize.define(
       allowNull: false,
       field: 'phone_number',
     },
+     
+     // User account status
+     status: {
+     type: DataTypes.STRING(20),
+     allowNull: false,
+     defaultValue: 'active',
+     },
 
     // Creation date
     createdAt: {
