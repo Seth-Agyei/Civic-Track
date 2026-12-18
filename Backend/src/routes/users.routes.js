@@ -1,4 +1,10 @@
 
+// Import JWT authentication middleware
+import { authTokenHandler } from '../middlewares/tokenHandlers/authTokenHandler.js';
+
+// Import role authorization middleware
+import { checkRole } from '../middlewares/checkRole.js';
+
 // Import Express Router
 import { Router } from 'express';
 
@@ -17,29 +23,64 @@ import {
 // Create the user router
 const userRoutes = Router();
 
-// Register a new citizen account
+// Register a new citizen account (public)
 userRoutes.post('/', createOne);
 
-// Allow an administrator to create another user
-userRoutes.post('/add', addOne);
+// Allow only administrators to create another user
+userRoutes.post(
+  '/add',
+  authTokenHandler,
+  checkRole(['Administrator']),
+  addOne
+);
 
-// Retrieve all users
-userRoutes.get('/', listAll);
+// Retrieve all users (Administrator only)
+userRoutes.get(
+  '/',
+  authTokenHandler,
+  checkRole(['Administrator']),
+  listAll
+);
 
-// Find a user by email
-userRoutes.get('/email/:email', findByEmail);
+// Find a user by email (Administrator only)
+userRoutes.get(
+  '/email/:email',
+  authTokenHandler,
+  checkRole(['Administrator']),
+  findByEmail
+);
 
-// Retrieve one user by ID
-userRoutes.get('/:id', listOne);
+// Retrieve one user by ID (Administrator only)
+userRoutes.get(
+  '/:id',
+  authTokenHandler,
+  checkRole(['Administrator']),
+  listOne
+);
 
-// Update user details
-userRoutes.patch('/:id', updateOne);
+// Update user details (Administrator only)
+userRoutes.patch(
+  '/:id',
+  authTokenHandler,
+  checkRole(['Administrator']),
+  updateOne
+);
 
-// Deactivate a user
-userRoutes.patch('/:id/deactivate', deactivateOne);
+// Deactivate a user (Administrator only)
+userRoutes.patch(
+  '/:id/deactivate',
+  authTokenHandler,
+  checkRole(['Administrator']),
+  deactivateOne
+);
 
-// Activate a user
-userRoutes.patch('/:id/activate', activateOne);
+// Activate a user (Administrator only)
+userRoutes.patch(
+  '/:id/activate',
+  authTokenHandler,
+  checkRole(['Administrator']),
+  activateOne
+);
 
 // Export the router
 export default userRoutes;
