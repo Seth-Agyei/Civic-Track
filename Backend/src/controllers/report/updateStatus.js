@@ -10,7 +10,8 @@ export const updateStatus = async (req, res, next) => {
     const response = await reportManager.updateStatus(
       req.params.id,
       req.body,
-      req.user.id
+      req.user.id,
+      req.user.role
     );
 
     return res.status(200).json({

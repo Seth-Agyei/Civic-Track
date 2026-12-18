@@ -1,5 +1,4 @@
 
-// Import Boom for HTTP-friendly error handling
 import Boom from '@hapi/boom';
 
 // Import the Report model
@@ -30,16 +29,11 @@ export class ReportService {
 
   /**
    * Submit a new infrastructure report.
-   *
-   * @param {Object} newReport - Report details
-   * @param {Number} userId - Authenticated citizen ID
-   * @returns {Object} Created report
    */
   async createOne(newReport, userId) {
     const transaction = await sequelize.transaction();
 
     try {
-      // Check whether the selected category exists
       const category = await Category.findByPk(newReport.categoryId, {
         transaction,
       });
@@ -48,14 +42,12 @@ export class ReportService {
         throw Boom.badRequest('Invalid report category');
       }
 
-      // Check whether the reporting user exists and is active
       const user = await User.findByPk(userId, { transaction });
 
       if (!user || user.status !== 'active') {
         throw Boom.forbidden('An active user account is required');
       }
 
-      // Create the report
       const createdReport = await Report.create(
         {
           userId,
@@ -73,7 +65,6 @@ export class ReportService {
         { transaction }
       );
 
-      // Record the initial report status
       await ReportStatusHistory.create(
         {
           reportId: createdReport.id,
@@ -102,9 +93,6 @@ export class ReportService {
 
   /**
    * Retrieve one report by its ID.
-   *
-   * @param {Number} id - Report ID
-   * @returns {Object} Report details
    */
   async listOne(id) {
     try {
@@ -132,9 +120,6 @@ export class ReportService {
 
   /**
    * Retrieve reports submitted by one citizen.
-   *
-   * @param {Number} userId - Citizen ID
-   * @returns {Array} Citizen reports
    */
   async listByUser(userId) {
     try {
@@ -159,8 +144,6 @@ export class ReportService {
 
   /**
    * Retrieve all reports for administrative review.
-   *
-   * @returns {Array} All reports
    */
   async listAll() {
     try {
@@ -185,12 +168,6 @@ export class ReportService {
 
   /**
    * Update report details.
-   *
-   * @param {Number} id - Report ID
-   * @param {Object} updatedData - Updated report information
-   * @param {Number} userId - Authenticated user ID
-   * @param {String} role - Authenticated user's role
-   * @returns {Object} Updated report
    */
   async updateOne(id, updatedData, userId, role) {
     try {
@@ -229,7 +206,6 @@ export class ReportService {
         throw Boom.badRequest('No valid report fields provided for update');
       }
 
-      // Check a new category before updating
       if (dataToUpdate.categoryId !== undefined) {
         const category = await Category.findByPk(dataToUpdate.categoryId);
 
@@ -251,11 +227,6 @@ export class ReportService {
 
   /**
    * Assign a report to responsible department personnel.
-   *
-   * @param {Number} reportId - Report ID
-   * @param {Object} assignmentData - Assignment details
-   * @param {Number} adminId - Administrator ID
-   * @returns {Object} Created assignment
    */
   async assignOne(reportId, assignmentData, adminId) {
     const transaction = await sequelize.transaction();
@@ -305,12 +276,10 @@ export class ReportService {
   /**
    * Update a report's status and record its history.
    *
-   * @param {Number} id - Report ID
-   * @param {Object} statusData - New status and optional comment
-   * @param {Number} userId - Authenticated user ID
-   * @returns {Object} Updated report
+   * Administrators can update any report.
+   * Department Personnel can update only reports assigned to them.
    */
-  async updateStatus(id, statusData, userId) {
+  async updateStatus(id, statusData, userId, role) {
     const transaction = await sequelize.transaction();
 
     try {
@@ -318,6 +287,27 @@ export class ReportService {
 
       if (!report) {
         throw Boom.notFound('Report not found');
+      }
+
+      // Check whether the user is assigned to this report
+      if (role === 'Responsible Department Personnel') {
+        const assignment = await ReportAssignment.findOne({
+          where: {
+            reportId: id,
+            assignTo: userId,
+          },
+          transaction,
+        });
+
+        if (!assignment) {
+          throw Boom.forbidden(
+            'You can only update the status of reports assigned to you'
+          );
+        }
+      } else if (role !== 'Administrator') {
+        throw Boom.forbidden(
+          'You are not authorized to update report status'
+        );
       }
 
       const allowedStatuses = [
