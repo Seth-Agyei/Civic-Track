@@ -1,12 +1,10 @@
-//import express
-import { Router } from "express";
 
+import { Router } from 'express';
+import { listAllDepartments } from '../controllers/departments/listAll.js';
 
+const departmentsRoutes = Router();
 
+// Get all departments
+departmentsRoutes.get('/', listAllDepartments);
 
-//createnew authentication router
-const departmentRoutes = Router();
-
-
-
-export default departmentRoutes;
+export default departmentsRoutes;

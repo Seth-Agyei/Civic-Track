@@ -1,12 +1,10 @@
-//import express
-import { Router } from "express";
 
+import { Router } from 'express';
+import { listAllCategories } from '../controllers/category/listAll.js';
 
-
-
-//createnew authentication router
 const categoriesRoutes = Router();
 
-
+// Get all categories
+categoriesRoutes.get('/', listAllCategories);
 
 export default categoriesRoutes;
