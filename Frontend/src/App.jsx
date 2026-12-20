@@ -1,4 +1,4 @@
-
+import './styles/App.css'
 import AppRoutes from './app/AppRoutes'
 
 function App() {
