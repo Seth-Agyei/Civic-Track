@@ -8,6 +8,9 @@ import DepartmentLayout from './layouts/DepartmentLayout'
 import Placeholder from '../pages/Placeholder'
 import NotFound from '../pages/NotFound'
 
+import Login from '../pages/auth/Login'
+import Register from '../pages/auth/Register'
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -17,14 +20,12 @@ function AppRoutes() {
         <Route path="/" element={<Navigate to="/login" replace />} />
 
         {/* Authentication Routes */}
-        <Route
-          path="/login"
-          element={<Placeholder title="Login" />}
-        />
-
-        <Route
-          path="/register"
-          element={<Placeholder title="Create Account" />}
+       <Route 
+         path="/login" element={<Login />} 
+       />
+        
+        <Route 
+         path="/register" element={<Register />} 
         />
 
         {/* Citizen Routes */}
