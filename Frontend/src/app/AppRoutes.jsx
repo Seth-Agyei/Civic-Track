@@ -1,6 +1,8 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
+import ProtectedRoute from '../components/auth/ProtectedRoute'
+
 import CitizenLayout from './layouts/CitizenLayout'
 import AdminLayout from './layouts/AdminLayout'
 import DepartmentLayout from './layouts/DepartmentLayout'
@@ -20,92 +22,107 @@ function AppRoutes() {
         <Route path="/" element={<Navigate to="/login" replace />} />
 
         {/* Authentication Routes */}
-       <Route 
-         path="/login" element={<Login />} 
-       />
-        
-        <Route 
-         path="/register" element={<Register />} 
-        />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         {/* Citizen Routes */}
-        <Route path="/citizen" element={<CitizenLayout />}>
-          <Route
-            path="dashboard"
-            element={<Placeholder title="Citizen Dashboard" />}
-          />
+        <Route element={<ProtectedRoute allowedRoles={['Citizen']} />}>
+          <Route path="/citizen" element={<CitizenLayout />}>
+            <Route
+              path="dashboard"
+              element={<Placeholder title="Citizen Dashboard" />}
+            />
 
-          <Route
-            path="submit-report"
-            element={<Placeholder title="Submit Report" />}
-          />
+            <Route
+              path="submit-report"
+              element={<Placeholder title="Submit Report" />}
+            />
 
-          <Route
-            path="my-reports"
-            element={<Placeholder title="My Reports" />}
-          />
+            <Route
+              path="my-reports"
+              element={<Placeholder title="My Reports" />}
+            />
 
-          <Route
-            path="track-reports"
-            element={<Placeholder title="Track Reports" />}
-          />
+            <Route
+              path="track-reports"
+              element={<Placeholder title="Track Reports" />}
+            />
 
-          <Route
-            path="notifications"
-            element={<Placeholder title="Notifications" />}
-          />
+            <Route
+              path="notifications"
+              element={<Placeholder title="Notifications" />}
+            />
 
-          <Route
-            path="profile"
-            element={<Placeholder title="My Profile" />}
-          />
+            <Route
+              path="profile"
+              element={<Placeholder title="My Profile" />}
+            />
+          </Route>
         </Route>
 
         {/* Administrator Routes */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route
-            path="dashboard"
-            element={<Placeholder title="Administrator Dashboard" />}
-          />
+        <Route element={<ProtectedRoute allowedRoles={['Administrator']} />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route
+              path="dashboard"
+              element={<Placeholder title="Administrator Dashboard" />}
+            />
 
-          <Route
-            path="reports"
-            element={<Placeholder title="Manage Reports" />}
-          />
+            <Route
+              path="reports"
+              element={<Placeholder title="Manage Reports" />}
+            />
 
-          <Route
-            path="users"
-            element={<Placeholder title="Manage Users" />}
-          />
+            <Route
+              path="users"
+              element={<Placeholder title="Manage Users" />}
+            />
 
-          <Route
-            path="departments"
-            element={<Placeholder title="Manage Departments" />}
-          />
+            <Route
+              path="departments"
+              element={<Placeholder title="Manage Departments" />}
+            />
 
-          <Route
-            path="categories"
-            element={<Placeholder title="Manage Categories" />}
-          />
+            <Route
+              path="categories"
+              element={<Placeholder title="Manage Categories" />}
+            />
+          </Route>
         </Route>
 
         {/* Responsible Department Personnel Routes */}
-        <Route path="/department" element={<DepartmentLayout />}>
-          <Route
-            path="dashboard"
-            element={<Placeholder title="Department Dashboard" />}
-          />
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={['Responsible Department Personnel']}
+            />
+          }
+        >
+          <Route path="/department" element={<DepartmentLayout />}>
+            <Route
+              path="dashboard"
+              element={<Placeholder title="Department Dashboard" />}
+            />
 
-          <Route
-            path="assigned-reports"
-            element={<Placeholder title="Assigned Reports" />}
-          />
+            <Route
+              path="assigned-reports"
+              element={<Placeholder title="Assigned Reports" />}
+            />
 
-          <Route
-            path="completed-reports"
-            element={<Placeholder title="Completed Reports" />}
-          />
+            <Route
+              path="completed-reports"
+              element={<Placeholder title="Completed Reports" />}
+            />
+          </Route>
         </Route>
+
+        {/* Unauthorized Access */}
+        <Route
+          path="/unauthorized"
+          element={
+            <Placeholder title="You are not authorized to access this page." />
+          }
+        />
 
         {/* Undefined Routes */}
         <Route path="*" element={<NotFound />} />

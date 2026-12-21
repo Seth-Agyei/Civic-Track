@@ -1,9 +1,14 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false)
+
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const inputClass =
     'w-full rounded-lg border border-gray-300 py-3 pl-11 pr-12 text-gray-900 outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100'
@@ -11,9 +16,26 @@ function Login() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    alert('Login form submitted successfully! Authentication will be connected later.')
-    e.target.reset()
-    setShowPassword(false)
+    // Get the submitted form values
+    const formData = new FormData(e.currentTarget)
+
+    const email = formData.get('email')
+
+    // Temporary demo user until backend authentication is connected
+    const demoUser = {
+      id: 'demo-citizen',
+      email,
+      role: 'Citizen',
+    }
+
+    // Update the global authentication state
+    login(demoUser)
+
+    // Redirect to the originally requested page or Citizen dashboard
+    const redirectTo =
+      location.state?.from?.pathname || '/citizen/dashboard'
+
+    navigate(redirectTo, { replace: true })
   }
 
   return (
@@ -92,7 +114,10 @@ function Login() {
 
             {/* Email Address */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
                 Email Address
               </label>
 
@@ -114,6 +139,7 @@ function Login() {
                 </span>
 
                 <input
+                  id="email"
                   type="email"
                   name="email"
                   placeholder="you@example.com"
@@ -126,8 +152,11 @@ function Login() {
 
             {/* Password */}
             <div>
-              <div className="mb-2 flex items-center justify-between">
-                <label className="block text-sm font-medium text-gray-700">
+              <div className="mb-2">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   Password
                 </label>
               </div>
@@ -150,6 +179,7 @@ function Login() {
                 </span>
 
                 <input
+                  id="password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   placeholder="Enter your password"

@@ -1,6 +1,17 @@
-import { Link } from 'react-router-dom'
+
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 
 function DepartmentSidebar() {
+
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <aside className="w-64 min-h-screen bg-green-900 text-white p-6">
 
@@ -21,6 +32,14 @@ function DepartmentSidebar() {
           Completed Reports
         </Link>
       </nav>
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="mt-10 w-full rounded-lg bg-green-800 px-4 py-3 text-left font-medium transition hover:bg-green-700"
+      >
+        Logout
+      </button>
 
     </aside>
   )
