@@ -13,13 +13,20 @@ import NotFound from '../pages/NotFound'
 import Login from '../pages/auth/Login'
 import Register from '../pages/auth/Register'
 
+import CitizenDashboard from '../pages/citizen/CitizenDashboard'
+import MyReports from '../pages/citizen/MyReports'
+import ReportDetails from '../pages/citizen/ReportDetails'
+
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
 
         {/* Default Route */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/"
+          element={<Navigate to="/login" replace />}
+        />
 
         {/* Authentication Routes */}
         <Route path="/login" element={<Login />} />
@@ -30,7 +37,7 @@ function AppRoutes() {
           <Route path="/citizen" element={<CitizenLayout />}>
             <Route
               path="dashboard"
-              element={<Placeholder title="Citizen Dashboard" />}
+              element={<CitizenDashboard />}
             />
 
             <Route
@@ -40,7 +47,12 @@ function AppRoutes() {
 
             <Route
               path="my-reports"
-              element={<Placeholder title="My Reports" />}
+              element={<MyReports />}
+            />
+
+            <Route
+              path="reports/:reportId"
+              element={<ReportDetails />}
             />
 
             <Route
