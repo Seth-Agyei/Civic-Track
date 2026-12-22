@@ -1,7 +1,7 @@
 
 import './styles/App.css'
 import AppRoutes from './app/AppRoutes'
-import { AuthProvider } from './context/AuthContext'
+import AuthProvider from './context/AuthProvider'
 
 function App() {
   return (
