@@ -16,6 +16,7 @@ import Register from '../pages/auth/Register'
 import CitizenDashboard from '../pages/citizen/CitizenDashboard'
 import MyReports from '../pages/citizen/MyReports'
 import ReportDetails from '../pages/citizen/ReportDetails'
+import SubmitReport from '../pages/citizen/SubmitReport'
 
 function AppRoutes() {
   return (
@@ -40,10 +41,10 @@ function AppRoutes() {
               element={<CitizenDashboard />}
             />
 
-            <Route
-              path="submit-report"
-              element={<Placeholder title="Submit Report" />}
-            />
+           <Route
+             path="submit-report"
+             element={<SubmitReport />}
+           />
 
             <Route
               path="my-reports"
