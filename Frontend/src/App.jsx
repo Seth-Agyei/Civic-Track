@@ -1,5 +1,6 @@
 
 import './styles/App.css'
+import './styles/dashboard.css'
 import AppRoutes from './app/AppRoutes'
 import AuthProvider from './context/AuthProvider'
 

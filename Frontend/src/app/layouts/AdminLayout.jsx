@@ -3,14 +3,14 @@ import AdminSidebar from '../../components/navigation/AdminSidebar'
 
 function AdminLayout() {
   return (
-    <div className="flex min-h-screen bg-gray-100">
-
+    <div className="dashboard-layout">
       <AdminSidebar />
 
-      <main className="flex-1 p-8">
-        <Outlet />
+      <main className="dashboard-main">
+        <div className="dashboard-content">
+          <Outlet />
+        </div>
       </main>
-
     </div>
   )
 }

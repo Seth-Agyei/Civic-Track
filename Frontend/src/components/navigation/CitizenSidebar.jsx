@@ -1,9 +1,7 @@
-
-import { Link, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import useAuth from '../../context/useAuth'
 
 function CitizenSidebar() {
-
   const { logout } = useAuth()
   const navigate = useNavigate()
 
@@ -13,29 +11,45 @@ function CitizenSidebar() {
   }
 
   return (
-    <aside className="w-64 min-h-screen bg-green-900 text-white p-6">
+    <aside className="dashboard-sidebar">
+      <div className="dashboard-brand">
+        <h1>CivicTrack GH</h1>
+        <p>CITIZEN PORTAL</p>
+      </div>
 
-      <h1 className="text-2xl font-bold mb-8">
-        CivicTrack GH
-      </h1>
+      <nav className="dashboard-nav">
+        <NavLink to="/citizen/dashboard">
+          Dashboard
+        </NavLink>
 
-      <nav className="flex flex-col gap-5">
-        <Link to="/citizen/dashboard">Dashboard</Link>
-        <Link to="/citizen/submit-report">Submit Report</Link>
-        <Link to="/citizen/my-reports">My Reports</Link>
-        <Link to="/citizen/track-reports">Track Reports</Link>
-        <Link to="/citizen/notifications">Notifications</Link>
-        <Link to="/citizen/profile">My Profile</Link>
+        <NavLink to="/citizen/submit-report">
+          Submit Report
+        </NavLink>
+
+        <NavLink to="/citizen/my-reports">
+          My Reports
+        </NavLink>
+
+        <NavLink to="/citizen/track-reports">
+          Track Reports
+        </NavLink>
+
+        <NavLink to="/citizen/notifications">
+          Notifications
+        </NavLink>
+
+        <NavLink to="/citizen/profile">
+          My Profile
+        </NavLink>
       </nav>
 
       <button
         type="button"
         onClick={handleLogout}
-        className="mt-10 w-full rounded-lg bg-green-800 px-4 py-3 text-left font-medium transition hover:bg-green-700"
+        className="dashboard-logout"
       >
         Logout
       </button>
-
     </aside>
   )
 }

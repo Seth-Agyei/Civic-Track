@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import api from '../../services/api'
+import '../../styles/admin.css'
 
 const statuses = [
   'Submitted',
@@ -17,9 +18,45 @@ function getResponseData(response) {
 
 function getLatestAssignment(report) {
   const assignments = report.assignments ?? []
+
   return assignments.length > 0
     ? assignments[assignments.length - 1]
     : null
+}
+
+function getStatusClass(status) {
+  switch (status) {
+    case 'Submitted':
+      return 'admin-report-status-submitted'
+    case 'Under Review':
+      return 'admin-report-status-review'
+    case 'Assigned':
+      return 'admin-report-status-assigned'
+    case 'In Progress':
+      return 'admin-report-status-progress'
+    case 'Resolved':
+      return 'admin-report-status-resolved'
+    case 'Rejected':
+      return 'admin-report-status-rejected'
+    default:
+      return 'admin-report-status-default'
+  }
+}
+
+function formatDate(date) {
+  if (!date) return 'Not available'
+
+  const parsedDate = new Date(date)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'Not available'
+  }
+
+  return parsedDate.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 function ManageReports() {
@@ -34,7 +71,6 @@ function ManageReports() {
   const [error, setError] = useState('')
   const [savingReportId, setSavingReportId] = useState(null)
 
-  // Retrieve reports and responsible department personnel.
   useEffect(() => {
     let isMounted = true
 
@@ -55,8 +91,6 @@ function ManageReports() {
 
         setReports(Array.isArray(reportData) ? reportData : [])
 
-        // Only active users with a department personnel record
-        // can receive report assignments.
         const departmentPersonnel = Array.isArray(userData)
           ? userData.filter(
               (user) =>
@@ -88,10 +122,9 @@ function ManageReports() {
     }
   }, [])
 
-  // Search and status filtering.
   const filteredReports = useMemo(() => {
     return reports.filter((report) => {
-      const searchTerm = search.toLowerCase()
+      const searchTerm = search.trim().toLowerCase()
 
       const searchValues = [
         report.id,
@@ -112,7 +145,6 @@ function ManageReports() {
     })
   }, [reports, search, statusFilter])
 
-  // Find the user currently assigned to a report.
   function getAssignedPersonnel(report) {
     const assignment = getLatestAssignment(report)
 
@@ -125,7 +157,6 @@ function ManageReports() {
     )
   }
 
-  // Assign a report to department personnel.
   async function handleAssign(reportId, userId) {
     if (!userId) return
 
@@ -146,7 +177,6 @@ function ManageReports() {
         assignTo: assignedUser.departmentPersonnel.userId,
       })
 
-      // Refresh reports so the latest assignment is displayed.
       const response = await api.get('/reports')
       const updatedReports = getResponseData(response)
 
@@ -173,7 +203,6 @@ function ManageReports() {
     }
   }
 
-  // Update a report's status.
   async function handleStatusUpdate(reportId, newStatus) {
     try {
       setSavingReportId(reportId)
@@ -207,67 +236,90 @@ function ManageReports() {
     }
   }
 
-  function statusStyle(status) {
-    switch (status) {
-      case 'Submitted':
-        return 'bg-yellow-100 text-yellow-800'
-      case 'Under Review':
-        return 'bg-orange-100 text-orange-800'
-      case 'Assigned':
-        return 'bg-purple-100 text-purple-800'
-      case 'In Progress':
-        return 'bg-blue-100 text-blue-800'
-      case 'Resolved':
-        return 'bg-green-100 text-green-800'
-      case 'Rejected':
-        return 'bg-red-100 text-red-800'
-      default:
-        return 'bg-gray-100 text-gray-700'
-    }
-  }
+  const totalReports = reports.length
+  const submittedReports = reports.filter(
+    (report) => report.status === 'Submitted'
+  ).length
+  const activeReports = reports.filter(
+    (report) => report.status === 'In Progress'
+  ).length
+  const resolvedReports = reports.filter(
+    (report) => report.status === 'Resolved'
+  ).length
 
-  function formatDate(date) {
-    if (!date) return 'Not available'
-
-    return new Date(date).toLocaleDateString()
-  }
+  const selectedAssignedUser = selectedReport
+    ? getAssignedPersonnel(selectedReport)
+    : null
 
   return (
-    <div className="space-y-7">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-800">
-          Manage Reports
-        </h1>
-        <p className="mt-2 text-gray-600">
-          Review citizen reports, assign responsible personnel and update progress.
-        </p>
-      </div>
+    <div className="admin-page">
+      <header className="admin-page-header">
+        <div>
+          <span className="admin-eyebrow">REPORT ADMINISTRATION</span>
+          <h1>Manage Reports</h1>
+          <p>
+            Review citizen reports, assign responsible personnel and monitor
+            progress.
+          </p>
+        </div>
+      </header>
 
       {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
+        <div role="alert" className="admin-alert admin-alert-error">
           {error}
         </div>
       )}
 
-      <section className="rounded-xl bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 md:flex-row">
+      <section className="admin-stat-grid">
+        <article className="admin-stat-card">
+          <span className="admin-stat-label">Total Reports</span>
+          <strong>{totalReports}</strong>
+          <span className="admin-stat-note">All submitted reports</span>
+        </article>
+
+        <article className="admin-stat-card">
+          <span className="admin-stat-label">Submitted</span>
+          <strong>{submittedReports}</strong>
+          <span className="admin-stat-note">Awaiting review</span>
+        </article>
+
+        <article className="admin-stat-card">
+          <span className="admin-stat-label">In Progress</span>
+          <strong>{activeReports}</strong>
+          <span className="admin-stat-note">Currently being addressed</span>
+        </article>
+
+        <article className="admin-stat-card admin-stat-highlight">
+          <span className="admin-stat-label">Resolved</span>
+          <strong>{resolvedReports}</strong>
+          <span className="admin-stat-note">Successfully addressed</span>
+        </article>
+      </section>
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading">
+          <div>
+            <span className="admin-section-kicker">REPORT DIRECTORY</span>
+            <h2>All Reports</h2>
+            <p>Search, filter, assign and update submitted reports.</p>
+          </div>
+        </div>
+
+        <div className="admin-report-filters">
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by ID, report title, category or location..."
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+            placeholder="Search by ID, title, category or location..."
+            aria-label="Search reports"
           />
 
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-700"
+            aria-label="Filter reports by status"
           >
-            <option value="All">All Statuses</option>
+            <option value="All">All statuses</option>
             {statuses.map((status) => (
               <option key={status} value={status}>
                 {status}
@@ -276,134 +328,124 @@ function ManageReports() {
           </select>
         </div>
 
-        <p className="mt-4 text-sm text-gray-500">
-          Showing {filteredReports.length} of {reports.length} reports
-        </p>
-      </section>
+        <div className="admin-report-count">
+          Showing <strong>{filteredReports.length}</strong> of{' '}
+          <strong>{reports.length}</strong> reports
+        </div>
 
-      <section className="overflow-hidden rounded-xl bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600">
+        <div className="admin-table-scroll">
+          <table className="admin-table admin-reports-table">
+            <thead>
               <tr>
-                <th className="px-5 py-4">Report ID</th>
-                <th className="px-5 py-4">Report Details</th>
-                <th className="px-5 py-4">Location</th>
-                <th className="px-5 py-4">Department / Personnel</th>
-                <th className="px-5 py-4">Status</th>
-                <th className="px-5 py-4">Actions</th>
+                <th>Report ID</th>
+                <th>Report Details</th>
+                <th>Location</th>
+                <th>Department / Personnel</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="px-5 py-10 text-center text-gray-500">
-                    Loading reports...
+                  <td colSpan="6">
+                    <p className="admin-table-message">Loading reports...</p>
+                  </td>
+                </tr>
+              ) : filteredReports.length === 0 ? (
+                <tr>
+                  <td colSpan="6">
+                    <p className="admin-table-message">
+                      {reports.length === 0
+                        ? 'No reports have been submitted yet.'
+                        : 'No reports match your search or selected filter.'}
+                    </p>
                   </td>
                 </tr>
               ) : (
-                <>
-                  {filteredReports.map((report) => {
-                    const assignedUser = getAssignedPersonnel(report)
+                filteredReports.map((report) => {
+                  const assignedUser = getAssignedPersonnel(report)
+                  const isSaving = savingReportId === report.id
 
-                    return (
-                      <tr key={report.id} className="hover:bg-gray-50">
-                        <td className="px-5 py-4 font-semibold text-gray-700">
-                          {report.id}
-                        </td>
+                  return (
+                    <tr key={report.id}>
+                      <td className="admin-report-id">{report.id}</td>
 
-                        <td className="px-5 py-4">
-                          <p className="font-semibold text-gray-800">
-                            {report.title}
-                          </p>
-                          <p className="mt-1 text-xs text-gray-500">
-                            {report.category?.name || 'Uncategorized'}
-                          </p>
-                        </td>
+                      <td>
+                        <p className="admin-user-name">{report.title}</p>
+                        <span className="admin-report-category">
+                          {report.category?.name || 'Uncategorized'}
+                        </span>
+                      </td>
 
-                        <td className="px-5 py-4 text-gray-600">
-                          {report.location || report.district || 'Not provided'}
-                        </td>
+                      <td>
+                        {report.location || report.district || 'Not provided'}
+                      </td>
 
-                        <td className="px-5 py-4">
-                          <select
-                            aria-label={`Assign personnel for report ${report.id}`}
-                            value={assignedUser?.id ?? ''}
-                            disabled={
-                              savingReportId === report.id ||
-                              personnel.length === 0
-                            }
-                            onChange={(event) =>
-                              handleAssign(report.id, event.target.value)
-                            }
-                            className="max-w-64 rounded-lg border border-gray-300 px-2 py-2 text-xs disabled:bg-gray-100"
-                          >
-                            <option value="">
-                              {personnel.length === 0
-                                ? 'No personnel available'
-                                : 'Select personnel'}
+                      <td>
+                        <select
+                          aria-label={`Assign personnel for report ${report.id}`}
+                          value={assignedUser?.id ?? ''}
+                          disabled={isSaving || personnel.length === 0}
+                          onChange={(event) =>
+                            handleAssign(report.id, event.target.value)
+                          }
+                          className="admin-report-select"
+                        >
+                          <option value="">
+                            {personnel.length === 0
+                              ? 'No personnel available'
+                              : 'Select personnel'}
+                          </option>
+
+                          {personnel.map((user) => (
+                            <option key={user.id} value={user.id}>
+                              {user.firstName} {user.lastName}
+                              {' — '}
+                              {user.departmentPersonnel.department?.name ||
+                                'Department not assigned'}
                             </option>
+                          ))}
+                        </select>
 
-                            {personnel.map((user) => (
-                              <option key={user.id} value={user.id}>
-                                {user.firstName} {user.lastName}
-                                {' — '}
-                                {user.departmentPersonnel.department?.name ||
-                                  'Department not assigned'}
-                              </option>
-                            ))}
-                          </select>
+                        {assignedUser && (
+                          <p className="admin-report-department">
+                            {assignedUser.departmentPersonnel.department?.name}
+                          </p>
+                        )}
+                      </td>
 
-                          {assignedUser && (
-                            <p className="mt-1 text-xs text-gray-500">
-                              {assignedUser.departmentPersonnel.department?.name}
-                            </p>
-                          )}
-                        </td>
+                      <td>
+                        <select
+                          aria-label={`Update status for report ${report.id}`}
+                          value={report.status}
+                          disabled={isSaving}
+                          onChange={(event) =>
+                            handleStatusUpdate(report.id, event.target.value)
+                          }
+                          className={`admin-report-status-select ${getStatusClass(report.status)}`}
+                        >
+                          {statuses.map((status) => (
+                            <option key={status} value={status}>
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
 
-                        <td className="px-5 py-4">
-                          <select
-                            aria-label={`Update status for report ${report.id}`}
-                            value={report.status}
-                            disabled={savingReportId === report.id}
-                            onChange={(event) =>
-                              handleStatusUpdate(report.id, event.target.value)
-                            }
-                            className={`rounded-full px-3 py-2 text-xs font-semibold ${statusStyle(report.status)}`}
-                          >
-                            {statuses.map((status) => (
-                              <option key={status} value={status}>
-                                {status}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedReport(report)}
-                            className="rounded-lg border border-green-800 px-3 py-2 text-xs font-semibold text-green-800 transition hover:bg-green-50"
-                          >
-                            View Details
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-
-                  {filteredReports.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan="6"
-                        className="px-5 py-10 text-center text-gray-500"
-                      >
-                        No reports match your search.
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedReport(report)}
+                          className="admin-report-details-button"
+                        >
+                          View Details
+                        </button>
                       </td>
                     </tr>
-                  )}
-                </>
+                  )
+                })
               )}
             </tbody>
           </table>
@@ -412,57 +454,49 @@ function ManageReports() {
 
       {selectedReport && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="admin-modal-backdrop"
           onClick={() => setSelectedReport(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-details-title"
-            className="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl"
+            className="admin-report-modal"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="admin-report-modal-header">
               <div>
-                <p className="text-sm font-semibold text-green-800">
-                  {selectedReport.id}
-                </p>
-                <h2
-                  id="report-details-title"
-                  className="mt-1 text-2xl font-bold text-gray-800"
-                >
-                  {selectedReport.title}
-                </h2>
+                <span className="admin-section-kicker">REPORT DETAILS</span>
+                <p className="admin-report-modal-id">{selectedReport.id}</p>
+                <h2 id="report-details-title">{selectedReport.title}</h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
                 aria-label="Close report details"
-                className="text-2xl text-gray-500 hover:text-gray-800"
+                className="admin-modal-close"
               >
                 &times;
               </button>
             </div>
 
-            <div className="mt-6 space-y-4 text-sm">
-              <div>
-                <p className="font-semibold text-gray-500">Category</p>
-                <p className="mt-1 text-gray-800">
-                  {selectedReport.category?.name || 'Not available'}
-                </p>
+            <div className="admin-report-modal-content">
+              <div className="admin-detail-item">
+                <span>Category</span>
+                <p>{selectedReport.category?.name || 'Not available'}</p>
               </div>
 
-              <div>
-                <p className="font-semibold text-gray-500">Description</p>
-                <p className="mt-1 leading-relaxed text-gray-800">
+              <div className="admin-detail-item">
+                <span>Description</span>
+                <p>
                   {selectedReport.description || 'No description available'}
                 </p>
               </div>
 
-              <div>
-                <p className="font-semibold text-gray-500">Location</p>
-                <p className="mt-1 text-gray-800">
+              <div className="admin-detail-item">
+                <span>Location</span>
+                <p>
                   {[
                     selectedReport.location,
                     selectedReport.district,
@@ -473,39 +507,41 @@ function ManageReports() {
                 </p>
               </div>
 
-              <div>
-                <p className="font-semibold text-gray-500">Date Submitted</p>
-                <p className="mt-1 text-gray-800">
-                  {formatDate(selectedReport.createdAt)}
-                </p>
+              <div className="admin-detail-item">
+                <span>Date Submitted</span>
+                <p>{formatDate(selectedReport.createdAt)}</p>
               </div>
 
-              <div>
-                <p className="font-semibold text-gray-500">Assigned Personnel</p>
-                <p className="mt-1 text-gray-800">
-                  {getAssignedPersonnel(selectedReport)
-                    ? `${getAssignedPersonnel(selectedReport).firstName} ${getAssignedPersonnel(selectedReport).lastName}`
+              <div className="admin-detail-item">
+                <span>Assigned Personnel</span>
+                <p>
+                  {selectedAssignedUser
+                    ? `${selectedAssignedUser.firstName} ${selectedAssignedUser.lastName}`
                     : 'Not yet assigned'}
                 </p>
               </div>
 
-              <div>
-                <p className="font-semibold text-gray-500">Current Status</p>
-                <span
-                  className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusStyle(selectedReport.status)}`}
-                >
-                  {selectedReport.status}
-                </span>
+              <div className="admin-detail-item">
+                <span>Current Status</span>
+                <p>
+                  <span
+                    className={`admin-report-status-badge ${getStatusClass(selectedReport.status)}`}
+                  >
+                    {selectedReport.status || 'Unknown'}
+                  </span>
+                </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setSelectedReport(null)}
-              className="mt-7 w-full rounded-lg bg-green-800 px-4 py-3 font-semibold text-white hover:bg-green-700"
-            >
-              Close Details
-            </button>
+            <div className="admin-report-modal-footer">
+              <button
+                type="button"
+                onClick={() => setSelectedReport(null)}
+                className="admin-primary-button"
+              >
+                Close Details
+              </button>
+            </div>
           </div>
         </div>
       )}
