@@ -2,9 +2,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import useAuth from '../../context/useAuth'
+import api from '../../services/api'
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -13,29 +16,54 @@ function Login() {
   const inputClass =
     'w-full rounded-lg border border-gray-300 py-3 pl-11 pr-12 text-gray-900 outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100'
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
-    // Get the submitted form values
-    const formData = new FormData(e.currentTarget)
+    setError('')
+    setLoading(true)
 
-    const email = formData.get('email')
+    try {
+      const formData = new FormData(e.currentTarget)
 
-    // Temporary demo user until backend authentication is connected
-    const demoUser = {
-      id: 'demo-citizen',
-      email,
-      role: 'Citizen',
+      const credentials = {
+        email: formData.get('email'),
+        password: formData.get('password'),
+      }
+
+      // Send the login details to the backend.
+      const response = await api.post('/auth/login', credentials)
+
+      // Extract the token and user returned by the backend.
+      const { token, user } = response.data.data
+
+      // Save the token for future protected API requests.
+      localStorage.setItem('civictrack_token', token)
+
+      // Update the application's authentication state.
+      login(user)
+
+      // Redirect according to the user's actual role.
+      const dashboardByRole = {
+        Citizen: '/citizen/dashboard',
+        Administrator: '/admin/dashboard',
+        'Responsible Department Personnel': '/department/dashboard',
+      }
+
+      const redirectTo =
+        location.state?.from?.pathname ||
+        dashboardByRole[user.role] ||
+        '/login'
+
+      navigate(redirectTo, { replace: true })
+    } catch (err) {
+      const message =
+        err.response?.data?.message ||
+        'Login failed. Please check your connection and try again.'
+
+      setError(message)
+    } finally {
+      setLoading(false)
     }
-
-    // Update the global authentication state
-    login(demoUser)
-
-    // Redirect to the originally requested page or Citizen dashboard
-    const redirectTo =
-      location.state?.from?.pathname || '/citizen/dashboard'
-
-    navigate(redirectTo, { replace: true })
   }
 
   return (
@@ -152,14 +180,12 @@ function Login() {
 
             {/* Password */}
             <div>
-              <div className="mb-2">
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Password
-                </label>
-              </div>
+              <label
+                htmlFor="password"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
+                Password
+              </label>
 
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
@@ -238,12 +264,23 @@ function Login() {
               </label>
             </div>
 
+            {/* Error Message */}
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
             {/* Login Button */}
             <button
               type="submit"
-              className="w-full rounded-lg bg-green-800 py-3.5 font-semibold text-white shadow-sm transition hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
+              disabled={loading}
+              className="w-full rounded-lg bg-green-800 py-3.5 font-semibold text-white shadow-sm transition hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Sign In
+              {loading ? 'Signing In...' : 'Sign In'}
             </button>
 
           </form>

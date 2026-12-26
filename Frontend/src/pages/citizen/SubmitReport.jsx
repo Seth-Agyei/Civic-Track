@@ -1,22 +1,44 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import api from '../../services/api'
 import '../../styles/report-form.css'
 
-function SubmitReport() {
-  const [formData, setFormData] = useState({
-    category: '',
-    title: '',
-    description: '',
-    location: '',
-    region: '',
-    district: '',
-    landmark: '',
-    latitude: '',
-    longitude: '',
-  })
+const initialFormData = {
+  categoryId: '',
+  title: '',
+  description: '',
+  location: '',
+  region: '',
+  district: '',
+  landmark: '',
+  latitude: '',
+  longitude: '',
+}
 
+function SubmitReport() {
+  const [formData, setFormData] = useState(initialFormData)
+  const [categories, setCategories] = useState([])
+  const [loadingCategories, setLoadingCategories] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState('')
+
+  useEffect(() => {
+    async function fetchCategories() {
+      try {
+        const response = await api.get('/categories')
+        const data = response.data.data
+
+        setCategories(Array.isArray(data) ? data : data?.categories || [])
+      } catch {
+        setMessage('Unable to load infrastructure categories.')
+        setMessageType('error')
+      } finally {
+        setLoadingCategories(false)
+      }
+    }
+
+    fetchCategories()
+  }, [])
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -29,11 +51,17 @@ function SubmitReport() {
     setMessage('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
     const latitude = formData.latitude
     const longitude = formData.longitude
+
+    if ((latitude === '') !== (longitude === '')) {
+      setMessage('Please provide both latitude and longitude, or leave both empty.')
+      setMessageType('error')
+      return
+    }
 
     if (
       (latitude !== '' && (Number(latitude) < -90 || Number(latitude) > 90)) ||
@@ -44,19 +72,35 @@ function SubmitReport() {
       return
     }
 
-    if ((latitude === '') !== (longitude === '')) {
-      setMessage('Please provide both latitude and longitude, or leave both empty.')
-      setMessageType('error')
-      return
+    const reportData = {
+      categoryId: Number(formData.categoryId),
+      title: formData.title,
+      description: formData.description,
+      location: formData.location,
+      region: formData.region,
+      district: formData.district,
+      landmark: formData.landmark || null,
+      latitude: latitude === '' ? null : Number(latitude),
+      longitude: longitude === '' ? null : Number(longitude),
     }
 
-    // Backend API submission will be implemented during integration.
-    setMessage(
-      'Your report details have passed validation. Actual submission will be enabled when the backend API is connected.'
-    )
-    setMessageType('success')
+    setSubmitting(true)
 
-    console.log('Validated report data:', formData)
+    try {
+      await api.post('/reports', reportData)
+
+      setMessage('Your infrastructure report has been submitted successfully.')
+      setMessageType('success')
+      setFormData(initialFormData)
+    } catch (err) {
+      setMessage(
+        err.response?.data?.message ||
+          'Unable to submit your report. Please try again.'
+      )
+      setMessageType('error')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -75,18 +119,28 @@ function SubmitReport() {
           <p>Provide details about the infrastructure problem.</p>
 
           <div className="report-form-group">
-            <label htmlFor="category">
+            <label htmlFor="categoryId">
               Infrastructure Category <span>*</span>
             </label>
-            <input
-              type="text"
-              id="category"
-              name="category"
-              placeholder="Enter the infrastructure category"
-              value={formData.category}
+
+            <select
+              id="categoryId"
+              name="categoryId"
+              value={formData.categoryId}
               onChange={handleChange}
+              disabled={loadingCategories || categories.length === 0}
               required
-            />
+            >
+              <option value="">
+                {loadingCategories ? 'Loading categories...' : 'Select a category'}
+              </option>
+
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name || category.categoryName}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="report-form-group">
@@ -174,7 +228,7 @@ function SubmitReport() {
           </div>
 
           <div className="report-form-group">
-            <label htmlFor="landmark">Nearby Landmark (Optional)</label>
+            <label htmlFor="landmark">Nearby Landmark </label>
             <input
               type="text"
               id="landmark"
@@ -237,8 +291,12 @@ function SubmitReport() {
         )}
 
         <div className="report-form-actions">
-          <button type="submit" className="report-submit-button">
-            Validate Report
+          <button
+            type="submit"
+            className="report-submit-button"
+            disabled={submitting || loadingCategories || categories.length === 0}
+          >
+            {submitting ? 'Submitting Report...' : 'Submit Report'}
           </button>
         </div>
       </form>
