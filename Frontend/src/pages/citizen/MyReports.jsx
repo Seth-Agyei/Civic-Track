@@ -1,8 +1,31 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { demoReports } from '../../data/demoReports'
+import api from '../../services/api'
 
 function MyReports() {
-  const reports = demoReports
+  const [reports, setReports] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    async function fetchReports() {
+      try {
+        const response = await api.get('/reports/my-reports')
+        const data = response.data.data
+
+        setReports(Array.isArray(data) ? data : data?.reports || [])
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            'Unable to load your reports. Please try again.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchReports()
+  }, [])
 
   const getStatusStyle = (status) => {
     switch (status) {
@@ -20,9 +43,18 @@ function MyReports() {
     }
   }
 
+  const formatDate = (date) => {
+    if (!date) return 'Not available'
+
+    return new Date(date).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+  }
+
   return (
     <div className="space-y-8">
-      {/* Page heading */}
       <div>
         <h1 className="text-2xl font-bold text-gray-800">
           My Reports
@@ -33,7 +65,6 @@ function MyReports() {
         </p>
       </div>
 
-      {/* Reports section */}
       <section className="overflow-hidden rounded-xl bg-white shadow-sm">
         <div className="border-b border-gray-200 px-6 py-5">
           <h2 className="text-lg font-semibold text-gray-800">
@@ -45,42 +76,37 @@ function MyReports() {
           </p>
         </div>
 
-        {reports.length > 0 ? (
+        {loading ? (
+          <div className="px-6 py-16 text-center text-gray-500">
+            Loading your reports...
+          </div>
+        ) : error ? (
+          <div className="px-6 py-16 text-center text-red-600">
+            {error}
+          </div>
+        ) : reports.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="px-6 py-4 font-semibold">
-                    Report
-                  </th>
-                  <th className="px-6 py-4 font-semibold">
-                    Location
-                  </th>
-                  <th className="px-6 py-4 font-semibold">
-                    Date Submitted
-                  </th>
-                  <th className="px-6 py-4 font-semibold">
-                    Status
-                  </th>
-                  <th className="px-6 py-4 font-semibold">
-                    Action
-                  </th>
+                  <th className="px-6 py-4 font-semibold">Report</th>
+                  <th className="px-6 py-4 font-semibold">Location</th>
+                  <th className="px-6 py-4 font-semibold">Date Submitted</th>
+                  <th className="px-6 py-4 font-semibold">Status</th>
+                  <th className="px-6 py-4 font-semibold">Action</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-gray-200">
                 {reports.map((report) => (
-                  <tr
-                    key={report.id}
-                    className="hover:bg-gray-50"
-                  >
+                  <tr key={report.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
                       <p className="font-medium text-gray-800">
                         {report.title}
                       </p>
 
                       <p className="mt-1 text-xs text-gray-500">
-                        {report.id}
+                        {report.referenceNumber || report.id}
                       </p>
                     </td>
 
@@ -89,7 +115,7 @@ function MyReports() {
                     </td>
 
                     <td className="px-6 py-4 text-gray-600">
-                      {report.dateSubmitted}
+                      {formatDate(report.createdAt)}
                     </td>
 
                     <td className="px-6 py-4">
@@ -116,9 +142,7 @@ function MyReports() {
         ) : (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
-              <span className="text-2xl text-gray-500">
-                !
-              </span>
+              <span className="text-2xl text-gray-500">!</span>
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-gray-800">

@@ -20,6 +20,7 @@ import SubmitReport from '../pages/citizen/SubmitReport'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import ManageReports from '../pages/admin/ManageReports'
+import ManageUsers from '../pages/admin/ManageUsers'
 
 function AppRoutes() {
   return (
@@ -44,10 +45,10 @@ function AppRoutes() {
               element={<CitizenDashboard />}
             />
 
-           <Route
-             path="submit-report"
-             element={<SubmitReport />}
-           />
+            <Route
+              path="submit-report"
+              element={<SubmitReport />}
+            />
 
             <Route
               path="my-reports"
@@ -79,19 +80,19 @@ function AppRoutes() {
         {/* Administrator Routes */}
         <Route element={<ProtectedRoute allowedRoles={['Administrator']} />}>
           <Route path="/admin" element={<AdminLayout />}>
-           <Route
-             path="dashboard"
-             element={<AdminDashboard />}
-           />
+            <Route
+              path="dashboard"
+              element={<AdminDashboard />}
+            />
 
             <Route
-             path="reports"
-             element={<ManageReports />}
-           />
+              path="reports"
+              element={<ManageReports />}
+            />
 
             <Route
               path="users"
-              element={<Placeholder title="Manage Users" />}
+              element={<ManageUsers />}
             />
 
             <Route

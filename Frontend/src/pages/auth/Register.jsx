@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import api from '../../services/api'
 
 // Reusable input icons
 function Icon({ type }) {
@@ -83,6 +84,10 @@ function Register() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
   const requirements = {
     length: password.length >= 8,
     uppercase: /[A-Z]/.test(password),
@@ -113,55 +118,78 @@ function Register() {
           ? 'bg-blue-500'
           : 'bg-green-600'
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
+ const handleSubmit = async (e) => {
+  e.preventDefault()
 
-    const missingRequirements = []
+  setError('')
+  setSuccess('')
 
-    if (!requirements.length) {
-      missingRequirements.push('at least 8 characters')
-    }
+  const missingRequirements = []
 
-    if (!requirements.uppercase) {
-      missingRequirements.push('one uppercase letter (A-Z)')
-    }
+  if (!requirements.length) {
+    missingRequirements.push('at least 8 characters')
+  }
 
-    if (!requirements.lowercase) {
-      missingRequirements.push('one lowercase letter (a-z)')
-    }
+  if (!requirements.uppercase) {
+    missingRequirements.push('one uppercase letter (A-Z)')
+  }
 
-    if (!requirements.number) {
-      missingRequirements.push('one number (0-9)')
-    }
+  if (!requirements.lowercase) {
+    missingRequirements.push('one lowercase letter (a-z)')
+  }
 
-    if (!requirements.special) {
-      missingRequirements.push('one special character (!@#)')
-    }
+  if (!requirements.number) {
+    missingRequirements.push('one number (0-9)')
+  }
 
-    if (missingRequirements.length > 0) {
-      alert(
-        `Your password is missing:\n\n${missingRequirements
-          .map((item) => `• ${item}`)
-          .join('\n')}`,
-      )
-      return
-    }
+  if (!requirements.special) {
+    missingRequirements.push('one special character (!@#)')
+  }
 
-    if (password !== confirmPassword) {
-      alert('Your passwords do not match. Please try again.')
-      return
-    }
+  if (missingRequirements.length > 0) {
+    setError(
+      `Your password is missing: ${missingRequirements.join(', ')}.`
+    )
+    return
+  }
 
-    alert('Registration details validated successfully!')
+  if (password !== confirmPassword) {
+    setError('Your passwords do not match. Please try again.')
+    return
+  }
 
-    // Clear all form fields after successful validation
-    e.target.reset()
+  const form = e.currentTarget
+  const formData = new FormData(form)
+
+  const registrationData = {
+    firstName: formData.get('first_name'),
+    lastName: formData.get('last_name'),
+    email: formData.get('email'),
+    phoneNumber: formData.get('phone_number'),
+    password,
+  }
+
+  setLoading(true)
+
+  try {
+    await api.post('/users', registrationData)
+
+    setSuccess('Account created successfully! You can now sign in.')
+
+    form.reset()
     setPassword('')
     setConfirmPassword('')
     setShowPassword(false)
     setShowConfirmPassword(false)
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      'Registration failed. Please check your connection and try again.'
+    )
+  } finally {
+    setLoading(false)
   }
-
+}
   return (
     <div className="min-h-screen bg-gray-50 lg:grid lg:grid-cols-2">
 
@@ -434,12 +462,31 @@ function Register() {
               </label>
             </div>
 
+            {error && (
+  <div
+    role="alert"
+    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+  >
+    {error}
+  </div>
+)}
+
+{success && (
+  <div
+    role="status"
+    className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+  >
+    {success}
+  </div>
+)}
+
             {/* Submit */}
             <button
-              type="submit"
-              className="w-full rounded-lg bg-green-800 py-3.5 font-semibold text-white shadow-sm transition hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
+            type="submit"
+            disabled={loading}
+           className="w-full rounded-lg bg-green-800 py-3.5 font-semibold text-white shadow-sm transition hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create Account
+           {loading ? 'Creating Account...' : 'Create Account'}
             </button>
 
           </form>

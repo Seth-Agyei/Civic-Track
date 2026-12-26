@@ -1,33 +1,17 @@
-// Import Boom for HTTP-friendly error handling
+
 import Boom from '@hapi/boom';
 
-// Import the User model
 import { User } from '../../db/models/User.js';
-
-// Import the Role model
 import { Role } from '../../db/models/Role.js';
+import { DepartmentPersonnel } from '../../db/models/DepartmentPersonnel.js';
+import { Department } from '../../db/models/Department.js';
 
-// Import the Sequelize instance
 import { sequelize } from '../../libraries/DBConnections.js';
-
-// Import the password hashing utility
 import { hashPassword } from '../../utils/auth/passwordHash.js';
 
-
-/**
- * Service class for managing user operations.
- */
 export class UserService {
 
-  /**
-   * Format user data before returning it.
-   * Prevents password hashes from being exposed.
-   *
-   * @param {Object} user - User database record
-   * @param {Boolean} includePassword - Whether to include password hash
-   * @returns {Object} Formatted user data
-   */
-
+  // Format user data and prevent password hashes from being exposed
   _formatUser(user, includePassword = false) {
     if (!user) return null;
 
@@ -40,289 +24,255 @@ export class UserService {
     return userData;
   }
 
-/**
- * Create a new user through public registration.
- *
- * @param {Object} newUser - New user registration details
- * @returns {Object} Created user information
- */
-async createOne(newUser) {
-  const transaction = await sequelize.transaction();
+  // Register a new Citizen
+  async createOne(newUser) {
+    const transaction = await sequelize.transaction();
 
-  try {
-    // Check whether the email already exists
-    const existingUser = await User.findOne({
-      where: { email: newUser.email },
-      transaction,
-    });
-
-    if (existingUser) {
-      throw Boom.conflict('Email address already exists');
-    }
-
-    // Find the Citizen role
-    const citizenRole = await Role.findOne({
-      where: { name: 'Citizen' },
-      transaction,
-    });
-
-    if (!citizenRole) {
-      throw Boom.badImplementation('Citizen role not found');
-    }
-
-    // Hash the user's password before saving
-    const passwordHash = await hashPassword(newUser.password);
-
-    // Create the user record with the Citizen role
-    const createdUser = await User.create(
-      {
-        roleId: citizenRole.id,
-        firstName: newUser.firstName,
-        lastName: newUser.lastName,
-        email: newUser.email,
-        passwordHash,
-        phoneNumber: newUser.phoneNumber,
-      },
-      { transaction }
-    );
-
-    // Commit the transaction
-    await transaction.commit();
-
-    // Return user information without the password hash
-    return this._formatUser(createdUser);
-
-  } catch (error) {
-    // Roll back the transaction if it has not already finished
-    if (!transaction.finished) {
-      await transaction.rollback();
-    }
-
-    if (error.isBoom) throw error;
-
-    throw Boom.badImplementation(error.message);
-  }
-}
-
-/**
- * Create a new user through administrator access.
- *
- * @param {Object} newUser - New user details
- * @returns {Object} Created user information
- */
-async addOne(newUser) {
-  const transaction = await sequelize.transaction();
-
-  try {
-    // Check whether the email already exists
-    const existingUser = await User.findOne({
-      where: { email: newUser.email },
-      transaction,
-    });
-
-    if (existingUser) {
-      throw Boom.conflict('Email address already exists');
-    }
-
-    // Check whether the specified role exists
-    const role = await Role.findByPk(newUser.roleId, {
-      transaction,
-    });
-
-    if (!role) {
-      throw Boom.badRequest('Invalid role ID');
-    }
-
-    // Hash the user's password before saving
-    const passwordHash = await hashPassword(newUser.password);
-
-    // Create the user record with the administrator-selected role
-    const createdUser = await User.create(
-      {
-        roleId: newUser.roleId,
-        firstName: newUser.firstName,
-        lastName: newUser.lastName,
-        email: newUser.email,
-        passwordHash,
-        phoneNumber: newUser.phoneNumber,
-      },
-      { transaction }
-    );
-
-    // Commit the transaction
-    await transaction.commit();
-
-    // Return user information without the password hash
-    return this._formatUser(createdUser);
-
-  } catch (error) {
-    // Roll back the transaction if it has not already finished
-    if (!transaction.finished) {
-      await transaction.rollback();
-    }
-
-    if (error.isBoom) throw error;
-
-    throw Boom.badImplementation(error.message);
-  }
-}
-
-/**
- * Update an existing user.
- *
- * @param {Number} id - User ID
- * @param {Object} updatedData - Updated user information
- * @returns {Object} Updated user
- */
-async updateOne(id, updatedData) {
-  const transaction = await sequelize.transaction();
-
-  try {
-    // Check whether update data was provided
-    if (!updatedData || Object.keys(updatedData).length === 0) {
-      throw Boom.badRequest('No data provided');
-    }
-
-    // Find the user by ID
-    const user = await User.findByPk(id, { transaction });
-
-    if (!user) {
-      throw Boom.notFound('User not found');
-    }
-
-    // Check whether the new email belongs to another user
-    if (updatedData.email && updatedData.email !== user.email) {
+    try {
       const existingUser = await User.findOne({
-        where: { email: updatedData.email },
+        where: { email: newUser.email },
         transaction,
       });
 
       if (existingUser) {
         throw Boom.conflict('Email address already exists');
       }
-    }
 
-    // Prepare the fields that can be updated
-    const allowedFields = [
-      'firstName',
-      'lastName',
-      'email',
-      'phoneNumber',
-    ];
+      const citizenRole = await Role.findOne({
+        where: { name: 'Citizen' },
+        transaction,
+      });
 
-    const dataToUpdate = {};
-
-    allowedFields.forEach((field) => {
-      if (updatedData[field] !== undefined) {
-        dataToUpdate[field] = updatedData[field];
+      if (!citizenRole) {
+        throw Boom.badImplementation('Citizen role not found');
       }
-    });
 
-    // Check whether any permitted fields were provided
-    if (Object.keys(dataToUpdate).length === 0) {
-      throw Boom.badRequest('No valid fields provided for update');
+      const passwordHash = await hashPassword(newUser.password);
+
+      const createdUser = await User.create(
+        {
+          roleId: citizenRole.id,
+          firstName: newUser.firstName,
+          lastName: newUser.lastName,
+          email: newUser.email,
+          passwordHash,
+          phoneNumber: newUser.phoneNumber,
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
+
+      return this._formatUser(createdUser);
+
+    } catch (error) {
+      if (!transaction.finished) {
+        await transaction.rollback();
+      }
+
+      if (error.isBoom) throw error;
+
+      throw Boom.badImplementation(error.message);
     }
-
-    // Update the user record
-    await user.update(dataToUpdate, { transaction });
-
-    // Commit the transaction
-    await transaction.commit();
-
-    // Return updated user information without the password hash
-    return this._formatUser(user);
-
-  } catch (error) {
-    // Roll back the transaction if something goes wrong
-    if (!transaction.finished) {
-      await transaction.rollback();
-    }
-
-    if (error.isBoom) throw error;
-
-    throw Boom.badImplementation(error.message);
   }
-}
 
+  // Create a Responsible Department Personnel account through administrator access
+  async addOne(newUser) {
+    const transaction = await sequelize.transaction();
 
-/**
- * Deactivate an existing user account.
- *
- * @param {Number} id - User ID
- * @returns {Object} Updated user information
- */
-async deactivateOne(id) {
-  try {
-    // Find the user by ID
-    const user = await User.findByPk(id);
+    try {
+      // Check whether email already exists
+      const existingUser = await User.findOne({
+        where: { email: newUser.email },
+        transaction,
+      });
 
-    // Check whether the user exists
-    if (!user) {
-      throw Boom.notFound('User not found');
+      if (existingUser) {
+        throw Boom.conflict('Email address already exists');
+      }
+
+      // Find the personnel role directly from the database
+      // The frontend does not need to supply a role ID.
+      const role = await Role.findOne({
+        where: { name: 'Responsible Department Personnel' },
+        transaction,
+      });
+
+      if (!role) {
+        throw Boom.badImplementation(
+          'Responsible Department Personnel role not found'
+        );
+      }
+
+      // Department is compulsory for department personnel
+      if (!newUser.departmentId) {
+        throw Boom.badRequest(
+          'Department is required for department personnel'
+        );
+      }
+
+      // Validate selected department
+      const department = await Department.findByPk(
+        newUser.departmentId,
+        { transaction }
+      );
+
+      if (!department) {
+        throw Boom.badRequest('Invalid department ID');
+      }
+
+      // Hash password
+      const passwordHash = await hashPassword(newUser.password);
+
+      // Create user account
+      const createdUser = await User.create(
+        {
+          roleId: role.id,
+          firstName: newUser.firstName,
+          lastName: newUser.lastName,
+          email: newUser.email,
+          passwordHash,
+          phoneNumber: newUser.phoneNumber,
+        },
+        { transaction }
+      );
+
+      // Create linked department personnel record
+      await DepartmentPersonnel.create(
+        {
+          userId: createdUser.id,
+          departmentId: newUser.departmentId,
+        },
+        { transaction }
+      );
+
+      // Commit both records together
+      await transaction.commit();
+
+      return this._formatUser(createdUser);
+
+    } catch (error) {
+      if (!transaction.finished) {
+        await transaction.rollback();
+      }
+
+      if (error.isBoom) throw error;
+
+      throw Boom.badImplementation(error.message);
     }
-
-    // Check whether the account is already inactive
-    if (user.status === 'inactive') {
-      throw Boom.badRequest('Account is already inactive');
-    }
-
-    // Change the account status to inactive
-    await user.update({ status: 'inactive' });
-
-    // Return updated user information without the password hash
-    return this._formatUser(user);
-
-  } catch (error) {
-    // Preserve existing Boom errors
-    if (error.isBoom) throw error;
-
-    // Handle unexpected errors
-    throw Boom.badImplementation('Unable to deactivate user');
   }
-}
 
-/**
- * Activate an existing user account.
- *
- * @param {Number} id - User ID
- * @returns {Object} Updated user information
- */
-async activateOne(id) {
-  try {
-    // Find the user by ID
-    const user = await User.findByPk(id);
+  // Update an existing user
+  async updateOne(id, updatedData) {
+    const transaction = await sequelize.transaction();
 
-    // Check whether the user exists
-    if (!user) {
-      throw Boom.notFound('User not found');
+    try {
+      if (!updatedData || Object.keys(updatedData).length === 0) {
+        throw Boom.badRequest('No data provided');
+      }
+
+      const user = await User.findByPk(id, { transaction });
+
+      if (!user) {
+        throw Boom.notFound('User not found');
+      }
+
+      if (updatedData.email && updatedData.email !== user.email) {
+        const existingUser = await User.findOne({
+          where: { email: updatedData.email },
+          transaction,
+        });
+
+        if (existingUser) {
+          throw Boom.conflict('Email address already exists');
+        }
+      }
+
+      const allowedFields = [
+        'firstName',
+        'lastName',
+        'email',
+        'phoneNumber',
+      ];
+
+      const dataToUpdate = {};
+
+      allowedFields.forEach((field) => {
+        if (updatedData[field] !== undefined) {
+          dataToUpdate[field] = updatedData[field];
+        }
+      });
+
+      if (Object.keys(dataToUpdate).length === 0) {
+        throw Boom.badRequest('No valid fields provided for update');
+      }
+
+      await user.update(dataToUpdate, { transaction });
+
+      await transaction.commit();
+
+      return this._formatUser(user);
+
+    } catch (error) {
+      if (!transaction.finished) {
+        await transaction.rollback();
+      }
+
+      if (error.isBoom) throw error;
+
+      throw Boom.badImplementation(error.message);
     }
-
-    // Check whether the account is already active
-    if (user.status === 'active') {
-      throw Boom.badRequest('Account is already active');
-    }
-
-    // Change the account status to active
-    await user.update({ status: 'active' });
-
-    // Return updated user information without the password hash
-    return this._formatUser(user);
-
-  } catch (error) {
-    // Preserve existing Boom errors
-    if (error.isBoom) throw error;
-
-    // Handle unexpected errors
-    throw Boom.badImplementation('Unable to activate user');
   }
-}
 
-  /**
-   * Find one user using their ID.
-   *
-   * @param {Number} id - User ID
-   * @returns {Object} User information
-   */
+  // Deactivate a user account
+  async deactivateOne(id) {
+    try {
+      const user = await User.findByPk(id);
+
+      if (!user) {
+        throw Boom.notFound('User not found');
+      }
+
+      if (user.status === 'inactive') {
+        throw Boom.badRequest('Account is already inactive');
+      }
+
+      await user.update({ status: 'inactive' });
+
+      return this._formatUser(user);
+
+    } catch (error) {
+      if (error.isBoom) throw error;
+
+      throw Boom.badImplementation('Unable to deactivate user');
+    }
+  }
+
+  // Activate a user account
+  async activateOne(id) {
+    try {
+      const user = await User.findByPk(id);
+
+      if (!user) {
+        throw Boom.notFound('User not found');
+      }
+
+      if (user.status === 'active') {
+        throw Boom.badRequest('Account is already active');
+      }
+
+      await user.update({ status: 'active' });
+
+      return this._formatUser(user);
+
+    } catch (error) {
+      if (error.isBoom) throw error;
+
+      throw Boom.badImplementation('Unable to activate user');
+    }
+  }
+
+  // Retrieve one user by ID
   async listOne(id) {
     const user = await User.findByPk(id);
 
@@ -333,33 +283,44 @@ async activateOne(id) {
     return this._formatUser(user);
   }
 
-  /**
-   * find by email
-   * @param {*} email 
-   * @returns 
-   */
-async findByEmail(email) {
-  const user = await User.findOne({
-    where: { email },
-  });
+  // Find a user by email
+  async findByEmail(email) {
+    const user = await User.findOne({
+      where: { email },
+    });
 
-  if (!user) {
-    throw Boom.notFound('User not found');
+    if (!user) {
+      throw Boom.notFound('User not found');
+    }
+
+    return this._formatUser(user);
   }
 
-  return this._formatUser(user);
-}
-  /**
-   * Retrieve all users.
-   *
-   * @returns {Array} List of users
-   */
+  // Retrieve all users with roles and department information
   async listAll() {
     const users = await User.findAll({
+      include: [
+        {
+          model: Role,
+          as: 'role',
+          attributes: ['id', 'name'],
+        },
+        {
+          model: DepartmentPersonnel,
+          as: 'departmentPersonnel',
+          required: false,
+          include: [
+            {
+              model: Department,
+              as: 'department',
+              attributes: ['id', 'name'],
+            },
+          ],
+        },
+      ],
       order: [['createdAt', 'DESC']],
     });
 
     return users.map((user) => this._formatUser(user));
   }
 }
-
