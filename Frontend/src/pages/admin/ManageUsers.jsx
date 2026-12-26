@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import api from '../../services/api'
+import '../../styles/admin.css'
 
 const initialForm = {
   firstName: '',
@@ -58,7 +59,11 @@ function ManageUsers() {
   }
 
   useEffect(() => {
-    loadData()
+    const timer = setTimeout(() => {
+      loadData()
+    }, 0)
+
+    return () => clearTimeout(timer)
   }, [])
 
   function handleChange(event) {
@@ -72,7 +77,6 @@ function ManageUsers() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-
     setError('')
     setSuccess('')
 
@@ -84,7 +88,6 @@ function ManageUsers() {
     try {
       setSaving(true)
 
-      // The backend identifies the personnel role automatically.
       await api.post('/users/add', {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
@@ -96,7 +99,6 @@ function ManageUsers() {
 
       setSuccess('Department personnel account created successfully.')
       setForm(initialForm)
-
       await loadData()
     } catch (err) {
       setError(
@@ -110,9 +112,7 @@ function ManageUsers() {
 
   async function handleStatusChange(user) {
     const isActive = user.status?.toLowerCase() === 'active'
-
     const action = isActive ? 'deactivate' : 'activate'
-    const actionLabel = isActive ? 'Deactivate' : 'Activate'
 
     const confirmed = window.confirm(
       `Are you sure you want to ${action} ${user.firstName} ${user.lastName}'s account?`
@@ -128,7 +128,9 @@ function ManageUsers() {
       await api.patch(`/users/${user.id}/${action}`)
 
       setSuccess(
-        `${user.firstName} ${user.lastName}'s account has been ${isActive ? 'deactivated' : 'activated'} successfully.`
+        `${user.firstName} ${user.lastName}'s account has been ${
+          isActive ? 'deactivated' : 'activated'
+        } successfully.`
       )
 
       await loadData()
@@ -143,17 +145,15 @@ function ManageUsers() {
   }
 
   const citizens = useMemo(
-    () => users.filter(
-      (user) => user.role?.name === 'Citizen'
-    ),
+    () => users.filter((user) => user.role?.name === 'Citizen'),
     [users]
   )
 
   const personnel = useMemo(
-    () => users.filter(
-      (user) =>
-        user.role?.name === 'Responsible Department Personnel'
-    ),
+    () =>
+      users.filter(
+        (user) => user.role?.name === 'Responsible Department Personnel'
+      ),
     [users]
   )
 
@@ -178,100 +178,78 @@ function ManageUsers() {
     })
   }
 
-  const filteredCitizens = filterUsers(
-    citizens,
-    citizenSearch,
-    citizenStatus
-  )
-
+  const filteredCitizens = filterUsers(citizens, citizenSearch, citizenStatus)
   const filteredPersonnel = filterUsers(
     personnel,
     personnelSearch,
     personnelStatus
   )
 
+  const activeUsers = users.filter(
+    (user) => user.status?.toLowerCase() === 'active'
+  ).length
+
   function renderUserTable(userList, isPersonnel = false) {
     if (loading) {
-      return (
-        <p className="px-5 py-10 text-center text-gray-500">
-          Loading users...
-        </p>
-      )
+      return <p className="admin-table-message">Loading users...</p>
     }
 
     if (userList.length === 0) {
-      return (
-        <p className="px-5 py-10 text-center text-gray-500">
-          No matching users found.
-        </p>
-      )
+      return <p className="admin-table-message">No matching users found.</p>
     }
 
     return (
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[750px] text-left text-sm">
-          <thead className="bg-gray-50 text-gray-600">
+      <div className="admin-table-scroll">
+        <table className="admin-table">
+          <thead>
             <tr>
-              <th className="px-5 py-4">Name</th>
-              <th className="px-5 py-4">Email</th>
-              <th className="px-5 py-4">Phone</th>
-
-              {isPersonnel && (
-                <th className="px-5 py-4">Department</th>
-              )}
-
-              <th className="px-5 py-4">Status</th>
-              <th className="px-5 py-4">Action</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              {isPersonnel && <th>Department</th>}
+              <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {userList.map((user) => {
-              const isActive =
-                user.status?.toLowerCase() === 'active'
+              const isActive = user.status?.toLowerCase() === 'active'
 
               return (
                 <tr key={user.id}>
-                  <td className="px-5 py-4 font-medium text-gray-800">
+                  <td className="admin-user-name">
                     {user.firstName} {user.lastName}
                   </td>
-
-                  <td className="px-5 py-4 text-gray-600">
-                    {user.email}
-                  </td>
-
-                  <td className="px-5 py-4 text-gray-600">
-                    {user.phoneNumber || 'Not provided'}
-                  </td>
+                  <td>{user.email}</td>
+                  <td>{user.phoneNumber || 'Not provided'}</td>
 
                   {isPersonnel && (
-                    <td className="px-5 py-4 text-gray-600">
+                    <td>
                       {user.departmentPersonnel?.department?.name ||
                         'Not assigned'}
                     </td>
                   )}
 
-                  <td className="px-5 py-4">
+                  <td>
                     <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        isActive
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-red-100 text-red-700'
+                      className={`admin-status ${
+                        isActive ? 'admin-status-active' : 'admin-status-inactive'
                       }`}
                     >
                       {user.status || 'Unknown'}
                     </span>
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td>
                     <button
                       type="button"
                       onClick={() => handleStatusChange(user)}
                       disabled={updatingUserId === user.id}
-                      className={`rounded-lg px-3 py-2 text-xs font-semibold text-white disabled:opacity-50 ${
+                      className={`admin-action-button ${
                         isActive
-                          ? 'bg-red-600 hover:bg-red-700'
-                          : 'bg-green-700 hover:bg-green-800'
+                          ? 'admin-action-deactivate'
+                          : 'admin-action-activate'
                       }`}
                     >
                       {updatingUserId === user.id
@@ -291,120 +269,95 @@ function ManageUsers() {
   }
 
   return (
-    <div className="space-y-7">
+    <div className="admin-page">
+      <header className="admin-page-header">
+        <div>
+          <span className="admin-eyebrow">ADMINISTRATION</span>
+          <h1>Manage Users</h1>
+          <p>
+            Create department personnel accounts and manage registered
+            citizens and staff.
+          </p>
+        </div>
+      </header>
 
-      {/* Page heading */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-800">
-          Manage Users
-        </h1>
-
-        <p className="mt-2 text-gray-600">
-          Search, create and manage Citizen and Department Personnel accounts.
-        </p>
-      </div>
-
-      {/* Notifications */}
       {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
+        <div role="alert" className="admin-alert admin-alert-error">
           {error}
         </div>
       )}
 
       {success && (
-        <div
-          role="status"
-          className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-        >
+        <div role="status" className="admin-alert admin-alert-success">
           {success}
         </div>
       )}
 
-      {/* User statistics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Total Users</p>
-          <p className="mt-2 text-3xl font-bold text-gray-800">
-            {users.length}
-          </p>
+      <section className="admin-stat-grid">
+        <article className="admin-stat-card">
+          <span className="admin-stat-label">Total Users</span>
+          <strong>{users.length}</strong>
+          <span className="admin-stat-note">Registered accounts</span>
+        </article>
+
+        <article className="admin-stat-card">
+          <span className="admin-stat-label">Citizens</span>
+          <strong>{citizens.length}</strong>
+          <span className="admin-stat-note">Citizen accounts</span>
+        </article>
+
+        <article className="admin-stat-card">
+          <span className="admin-stat-label">Department Personnel</span>
+          <strong>{personnel.length}</strong>
+          <span className="admin-stat-note">Department staff accounts</span>
+        </article>
+
+        <article className="admin-stat-card admin-stat-highlight">
+          <span className="admin-stat-label">Active Accounts</span>
+          <strong>{activeUsers}</strong>
+          <span className="admin-stat-note">Currently active</span>
+        </article>
+      </section>
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading">
+          <div>
+            <span className="admin-section-kicker">STAFF ACCESS</span>
+            <h2>Create Department Personnel</h2>
+            <p>
+              Create an account and assign the staff member to a department.
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Citizens</p>
-          <p className="mt-2 text-3xl font-bold text-gray-800">
-            {citizens.length}
-          </p>
-        </div>
-
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Department Personnel</p>
-          <p className="mt-2 text-3xl font-bold text-gray-800">
-            {personnel.length}
-          </p>
-        </div>
-
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Active Accounts</p>
-          <p className="mt-2 text-3xl font-bold text-green-700">
-            {users.filter(
-              (user) => user.status?.toLowerCase() === 'active'
-            ).length}
-          </p>
-        </div>
-      </div>
-
-      {/* Create Department Personnel */}
-      <section className="rounded-xl bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-bold text-gray-800">
-          Create Department Personnel
-        </h2>
-
-        <p className="mt-1 text-sm text-gray-500">
-          Create an account and assign the staff member to a department.
-        </p>
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label htmlFor="firstName" className="mb-2 block text-sm font-medium text-gray-700">
-                First Name
-              </label>
-
+        <form onSubmit={handleSubmit} className="admin-form">
+          <div className="admin-form-grid">
+            <div className="admin-field">
+              <label htmlFor="firstName">First Name</label>
               <input
                 id="firstName"
                 name="firstName"
                 value={form.firstName}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-gray-300 px-4 py-3"
                 placeholder="Enter first name"
               />
             </div>
 
-            <div>
-              <label htmlFor="lastName" className="mb-2 block text-sm font-medium text-gray-700">
-                Last Name
-              </label>
-
+            <div className="admin-field">
+              <label htmlFor="lastName">Last Name</label>
               <input
                 id="lastName"
                 name="lastName"
                 value={form.lastName}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-gray-300 px-4 py-3"
                 placeholder="Enter last name"
               />
             </div>
 
-            <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
-                Email Address
-              </label>
-
+            <div className="admin-field">
+              <label htmlFor="email">Email Address</label>
               <input
                 id="email"
                 name="email"
@@ -412,16 +365,12 @@ function ManageUsers() {
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-gray-300 px-4 py-3"
                 placeholder="staff@example.com"
               />
             </div>
 
-            <div>
-              <label htmlFor="phoneNumber" className="mb-2 block text-sm font-medium text-gray-700">
-                Phone Number
-              </label>
-
+            <div className="admin-field">
+              <label htmlFor="phoneNumber">Phone Number</label>
               <input
                 id="phoneNumber"
                 name="phoneNumber"
@@ -429,16 +378,12 @@ function ManageUsers() {
                 value={form.phoneNumber}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-gray-300 px-4 py-3"
                 placeholder="Enter phone number"
               />
             </div>
 
-            <div>
-              <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700">
-                Temporary Password
-              </label>
-
+            <div className="admin-field">
+              <label htmlFor="password">Temporary Password</label>
               <input
                 id="password"
                 name="password"
@@ -447,26 +392,20 @@ function ManageUsers() {
                 onChange={handleChange}
                 minLength={8}
                 required
-                className="w-full rounded-lg border border-gray-300 px-4 py-3"
-                placeholder="Create a temporary password"
+                placeholder="At least 8 characters"
               />
             </div>
 
-            <div>
-              <label htmlFor="departmentId" className="mb-2 block text-sm font-medium text-gray-700">
-                Department
-              </label>
-
+            <div className="admin-field">
+              <label htmlFor="departmentId">Department</label>
               <select
                 id="departmentId"
                 name="departmentId"
                 value={form.departmentId}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3"
               >
                 <option value="">Select department</option>
-
                 {departments.map((department) => (
                   <option key={department.id} value={department.id}>
                     {department.name}
@@ -476,88 +415,82 @@ function ManageUsers() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={saving || loading}
-            className="rounded-lg bg-green-800 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-60"
-          >
-            {saving ? 'Creating Account...' : 'Create Personnel Account'}
-          </button>
+          <div className="admin-form-footer">
+            <p>The account will be created with the department personnel role.</p>
+            <button
+              type="submit"
+              className="admin-primary-button"
+              disabled={saving || loading}
+            >
+              {saving ? 'Creating Account...' : 'Create Personnel Account'}
+            </button>
+          </div>
         </form>
       </section>
 
-      {/* Citizen Management */}
-      <section className="overflow-hidden rounded-xl bg-white shadow-sm">
-        <div className="border-b border-gray-100 p-5">
-          <h2 className="text-xl font-bold text-gray-800">
-            Citizen Management
-          </h2>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Search and manage registered Citizens.
-            {' '}{citizens.length} account(s).
-          </p>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input
-              type="search"
-              value={citizenSearch}
-              onChange={(event) => setCitizenSearch(event.target.value)}
-              placeholder="Search name, email or phone..."
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
-            />
-
-            <select
-              value={citizenStatus}
-              onChange={(event) => setCitizenStatus(event.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-3"
-            >
-              <option value="All">All statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
+      <section className="admin-panel admin-user-section">
+        <div className="admin-panel-heading">
+          <div>
+            <span className="admin-section-kicker">CITIZEN ACCOUNTS</span>
+            <h2>Citizen Management</h2>
+            <p>{citizens.length} registered citizen account(s).</p>
           </div>
+        </div>
+
+        <div className="admin-filter-row">
+          <input
+            type="search"
+            value={citizenSearch}
+            onChange={(event) => setCitizenSearch(event.target.value)}
+            placeholder="Search name, email or phone..."
+            aria-label="Search citizens"
+          />
+
+          <select
+            value={citizenStatus}
+            onChange={(event) => setCitizenStatus(event.target.value)}
+            aria-label="Filter citizens by status"
+          >
+            <option value="All">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
         </div>
 
         {renderUserTable(filteredCitizens)}
       </section>
 
-      {/* Department Personnel Management */}
-      <section className="overflow-hidden rounded-xl bg-white shadow-sm">
-        <div className="border-b border-gray-100 p-5">
-          <h2 className="text-xl font-bold text-gray-800">
-            Department Personnel Management
-          </h2>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Search and manage Department Personnel accounts.
-            {' '}{personnel.length} account(s).
-          </p>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input
-              type="search"
-              value={personnelSearch}
-              onChange={(event) => setPersonnelSearch(event.target.value)}
-              placeholder="Search name, email or phone..."
-              className="w-full rounded-lg border border-gray-300 px-4 py-3"
-            />
-
-            <select
-              value={personnelStatus}
-              onChange={(event) => setPersonnelStatus(event.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-3"
-            >
-              <option value="All">All statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
+      <section className="admin-panel admin-user-section">
+        <div className="admin-panel-heading">
+          <div>
+            <span className="admin-section-kicker">STAFF ACCOUNTS</span>
+            <h2>Department Personnel Management</h2>
+            <p>{personnel.length} department personnel account(s).</p>
           </div>
+        </div>
+
+        <div className="admin-filter-row">
+          <input
+            type="search"
+            value={personnelSearch}
+            onChange={(event) => setPersonnelSearch(event.target.value)}
+            placeholder="Search name, email or phone..."
+            aria-label="Search department personnel"
+          />
+
+          <select
+            value={personnelStatus}
+            onChange={(event) => setPersonnelStatus(event.target.value)}
+            aria-label="Filter personnel by status"
+          >
+            <option value="All">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
         </div>
 
         {renderUserTable(filteredPersonnel, true)}
       </section>
-
     </div>
   )
 }

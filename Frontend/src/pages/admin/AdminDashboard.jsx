@@ -2,21 +2,43 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../services/api'
+import '../../styles/admin.css'
+
+function getStatusClass(status) {
+  const normalizedStatus = status?.toLowerCase()
+
+  if (normalizedStatus === 'resolved') return 'admin-status admin-status-active'
+  if (normalizedStatus === 'in progress') return 'admin-report-status-progress'
+  if (normalizedStatus === 'submitted') return 'admin-report-status-submitted'
+  if (normalizedStatus === 'rejected') return 'admin-report-status-rejected'
+
+  return 'admin-report-status-default'
+}
+
+function formatDate(date) {
+  if (!date) return 'Date unavailable'
+
+  const parsedDate = new Date(date)
+
+  if (Number.isNaN(parsedDate.getTime())) return 'Date unavailable'
+
+  return parsedDate.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
 
 function AdminDashboard() {
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Fetch all reports from the backend
   useEffect(() => {
-    const fetchReports = async () => {
+    async function fetchReports() {
       try {
-        setLoading(true)
         setError('')
-
         const response = await api.get('/reports')
-
         const reportData = response.data.data
 
         setReports(Array.isArray(reportData) ? reportData : [])
@@ -33,45 +55,48 @@ function AdminDashboard() {
     fetchReports()
   }, [])
 
-  // Calculate dashboard statistics
   const totalReports = reports.length
 
   const submitted = reports.filter(
-    (report) => report.status === 'Submitted'
+    (report) => report.status?.toLowerCase() === 'submitted'
   ).length
 
   const inProgress = reports.filter(
-    (report) => report.status === 'In Progress'
+    (report) => report.status?.toLowerCase() === 'in progress'
   ).length
 
   const resolved = reports.filter(
-    (report) => report.status === 'Resolved'
+    (report) => report.status?.toLowerCase() === 'resolved'
   ).length
 
   const statistics = [
     {
       title: 'Total Reports',
       value: totalReports,
-      color: 'bg-blue-100 text-blue-800',
+      description: 'All reports received',
+      icon: '📋',
+      className: 'admin-stat-highlight',
     },
     {
       title: 'Submitted',
       value: submitted,
-      color: 'bg-yellow-100 text-yellow-800',
+      description: 'Awaiting review',
+      icon: '📥',
     },
     {
       title: 'In Progress',
       value: inProgress,
-      color: 'bg-orange-100 text-orange-800',
+      description: 'Currently being addressed',
+      icon: '⚙️',
     },
     {
       title: 'Resolved',
       value: resolved,
-      color: 'bg-green-100 text-green-800',
+      description: 'Successfully addressed',
+      icon: '✓',
     },
   ]
 
-  // Display the five most recent reports
   const recentReports = [...reports]
     .sort(
       (a, b) =>
@@ -80,112 +105,146 @@ function AdminDashboard() {
     .slice(0, 5)
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-800">
-          Administrator Dashboard
-        </h1>
+    <div className="admin-page">
+      <header className="admin-page-header">
+        <div>
+          <p className="admin-eyebrow">
+            CIVICTRACK GH / ADMINISTRATION
+          </p>
 
-        <p className="mt-2 text-gray-600">
-          Monitor and manage public infrastructure reports across the platform.
-        </p>
-      </div>
+          <h1>Administrator Dashboard</h1>
+
+          <p className="admin-page-description">
+            Monitor public infrastructure reports and review platform activity.
+          </p>
+        </div>
+
+        <Link to="/admin/reports" className="admin-primary-button">
+          Manage Reports <span aria-hidden="true">→</span>
+        </Link>
+      </header>
+
+      <section className="admin-construction-notice">
+        <span className="admin-construction-icon" aria-hidden="true">
+          🚧
+        </span>
+
+        <div>
+          <h2>Dashboard under construction</h2>
+          <p>
+            This dashboard currently provides report statistics and recent
+            report activity. Additional administrative dashboard features
+            are still being developed.
+          </p>
+        </div>
+      </section>
 
       {loading ? (
-        <div className="rounded-xl bg-white p-8 text-center text-gray-600 shadow-sm">
-          Loading dashboard data...
+        <div className="admin-panel admin-dashboard-message">
+          <div className="admin-loading-indicator" aria-hidden="true" />
+          <p>Loading dashboard data...</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl bg-red-50 p-6 text-red-700">
-          {error}
+        <div className="admin-dashboard-error" role="alert">
+          <strong>Unable to load dashboard</strong>
+          <p>{error}</p>
         </div>
       ) : (
         <>
-          {/* Dashboard statistics */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {statistics.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl bg-white p-6 shadow-sm"
-              >
-                <p className="text-sm font-medium text-gray-500">
-                  {item.title}
-                </p>
-
-                <p className="mt-3 text-3xl font-bold text-gray-800">
-                  {item.value}
-                </p>
-
-                <span
-                  className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-semibold ${item.color}`}
-                >
-                  Reports
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* Recent reports */}
-          <section className="rounded-xl bg-white p-6 shadow-sm">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <section className="admin-dashboard-section">
+            <div className="admin-section-heading">
               <div>
-                <h2 className="text-xl font-bold text-gray-800">
-                  Recent Reports
-                </h2>
+                <p className="admin-section-kicker">PLATFORM ACTIVITY</p>
+                <h2>Report Overview</h2>
+                <p>
+                  A summary of reports submitted across the platform.
+                </p>
+              </div>
+            </div>
 
-                <p className="mt-1 text-sm text-gray-500">
-                  Latest reports submitted by citizens.
+            <div className="admin-stat-grid">
+              {statistics.map((item) => (
+                <article
+                  key={item.title}
+                  className={`admin-stat-card ${item.className || ''}`}
+                >
+                  <div className="admin-stat-top">
+                    <span>{item.title}</span>
+                    <span
+                      className="admin-dashboard-stat-icon"
+                      aria-hidden="true"
+                    >
+                      {item.icon}
+                    </span>
+                  </div>
+
+                  <p className="admin-stat-value">{item.value}</p>
+                  <p className="admin-stat-description">
+                    {item.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="admin-panel admin-dashboard-recent">
+            <div className="admin-panel-heading">
+              <div>
+                <p className="admin-section-kicker">LATEST ACTIVITY</p>
+                <h2>Recent Reports</h2>
+                <p>
+                  The five most recently submitted reports.
                 </p>
               </div>
 
               <Link
                 to="/admin/reports"
-                className="rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700"
+                className="admin-secondary-button"
               >
-                Manage All Reports
+                View All Reports →
               </Link>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b bg-gray-50 text-gray-600">
+            <div className="admin-table-scroll">
+              <table className="admin-table admin-dashboard-table">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3">Report ID</th>
-                    <th className="px-4 py-3">Report</th>
-                    <th className="px-4 py-3">Location</th>
-                    <th className="px-4 py-3">Status</th>
+                    <th>Report ID</th>
+                    <th>Report Details</th>
+                    <th>Location</th>
+                    <th>Date Submitted</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y">
+                <tbody>
                   {recentReports.length > 0 ? (
                     recentReports.map((report) => (
                       <tr key={report.id}>
-                        <td className="px-4 py-4 font-medium text-gray-700">
-                          {report.id}
+                        <td className="admin-report-id">
+                          #{report.id}
                         </td>
 
-                        <td className="px-4 py-4 text-gray-800">
-                          {report.title}
+                        <td>
+                          <span className="admin-dashboard-report-title">
+                            {report.title || 'Untitled report'}
+                          </span>
                         </td>
 
-                        <td className="px-4 py-4 text-gray-600">
-                          {report.location || 'Not specified'}
-                        </td>
+                        <td>{report.location || 'Not specified'}</td>
 
-                        <td className="px-4 py-4">
-                          <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-                            {report.status}
+                        <td>{formatDate(report.createdAt)}</td>
+
+                        <td>
+                          <span className={getStatusClass(report.status)}>
+                            {report.status || 'Unknown'}
                           </span>
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td
-                        colSpan="4"
-                        className="px-4 py-8 text-center text-gray-500"
-                      >
+                      <td colSpan={5} className="admin-table-message">
                         No reports have been submitted yet.
                       </td>
                     </tr>
