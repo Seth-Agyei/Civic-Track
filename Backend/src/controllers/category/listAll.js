@@ -1,20 +1,12 @@
 
 import Boom from '@hapi/boom';
-import { Category } from '../../db/models/Category.js';
-import { Department } from '../../db/models/Department.js';
+import { CategoryService } from '../../services/category/categoryServices.js';
 
 export const listAllCategories = async (req, res, next) => {
+  const categoryManager = new CategoryService();
+
   try {
-    const categories = await Category.findAll({
-      include: [
-        {
-          model: Department,
-          as: 'department',
-          attributes: ['id', 'name'],
-        },
-      ],
-      order: [['name', 'ASC']],
-    });
+    const categories = await categoryManager.listAll();
 
     return res.status(200).json({
       status: 'success',
@@ -22,6 +14,10 @@ export const listAllCategories = async (req, res, next) => {
       data: categories,
     });
   } catch (error) {
-    return next(Boom.internal('Unable to retrieve categories', error));
+    return next(
+      Boom.boomify(error, {
+        message: 'Unable to retrieve categories.',
+      })
+    );
   }
 };
