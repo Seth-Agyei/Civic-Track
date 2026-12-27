@@ -1,0 +1,397 @@
+/* =====================================
+   CivicTrack GH - Manage Categories
+===================================== */
+
+.manage-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 100%;
+  min-width: 0;
+  color: #24352d;
+}
+
+/* Page header */
+
+.category-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.category-page-header h1 {
+  margin: 0;
+  color: #174a34;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.category-page-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.category-total {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 150px;
+  padding: 16px 20px;
+  background: #eaf5ee;
+  border: 1px solid #d9ecdf;
+  border-radius: 12px;
+}
+
+.category-total span {
+  color: #52705e;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.category-total strong {
+  color: #166534;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* Cards */
+
+.category-card {
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e4ebe6;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(20, 70, 45, 0.05);
+}
+
+.category-card h2 {
+  margin: 0;
+  color: #203d30;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.category-card-heading p,
+.category-list-heading p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* Form */
+
+.category-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.category-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.category-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.category-field label {
+  color: #34463d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.category-field label span {
+  color: #dc2626;
+}
+
+.category-field input,
+.category-field select,
+.category-field textarea,
+.category-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5cf;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #24352d;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.category-field input::placeholder,
+.category-field textarea::placeholder,
+.category-search::placeholder {
+  color: #94a3b8;
+}
+
+.category-field input:focus,
+.category-field select:focus,
+.category-field textarea:focus,
+.category-search:focus {
+  border-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+}
+
+.category-field textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Form buttons */
+
+.category-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.category-primary-btn,
+.category-cancel-btn {
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.category-primary-btn {
+  border: 1px solid #166534;
+  background: #166534;
+  color: #ffffff;
+}
+
+.category-primary-btn:hover {
+  background: #14532d;
+}
+
+.category-primary-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.category-cancel-btn {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #475569;
+}
+
+.category-cancel-btn:hover {
+  background: #f1f5f9;
+}
+
+/* Alerts */
+
+.category-alert {
+  padding: 14px 18px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.category-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.category-success {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.category-warning {
+  margin: 0;
+  color: #b45309;
+  font-size: 14px;
+}
+
+/* Categories list */
+
+.category-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.category-search {
+  max-width: 280px;
+}
+
+.category-table-wrapper {
+  overflow-x: auto;
+  margin-top: 22px;
+  border: 1px solid #e5ebe7;
+  border-radius: 10px;
+}
+
+.category-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.category-table thead {
+  background: #f1f6f3;
+}
+
+.category-table th {
+  padding: 15px 16px;
+  color: #365047;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.category-table td {
+  padding: 16px;
+  border-top: 1px solid #e8eeea;
+  color: #52625c;
+}
+
+.category-table tbody tr:hover {
+  background: #f8fbf9;
+}
+
+.category-table .category-name {
+  color: #203b31;
+  font-weight: 600;
+}
+
+.category-table th:last-child {
+  text-align: right;
+}
+
+/* Department badge */
+
+.category-department {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #edf5ef;
+  color: #267044;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Table buttons */
+
+.category-table-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.category-edit-btn,
+.category-delete-btn {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.category-edit-btn {
+  background: #eaf6ed;
+  color: #166534;
+}
+
+.category-edit-btn:hover {
+  background: #d7efde;
+}
+
+.category-delete-btn {
+  background: #fef0f0;
+  color: #b91c1c;
+}
+
+.category-delete-btn:hover {
+  background: #fee2e2;
+}
+
+/* Empty and loading states */
+
+.category-empty-state {
+  margin-top: 22px;
+  padding: 42px 18px;
+  border: 1px dashed #dce5df;
+  border-radius: 10px;
+  background: #f8faf9;
+  text-align: center;
+}
+
+.category-empty-state p {
+  margin: 0;
+  color: #475569;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.category-empty-state span {
+  display: block;
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 768px) {
+  .manage-categories {
+    gap: 20px;
+  }
+
+  .category-page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .category-page-header h1 {
+    font-size: 24px;
+  }
+
+  .category-total {
+    min-width: 0;
+  }
+
+  .category-card {
+    padding: 18px;
+  }
+
+  .category-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-list-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .category-search {
+    max-width: 100%;
+  }
+
+  .category-table th,
+  .category-table td {
+    padding: 12px;
+  }
+}

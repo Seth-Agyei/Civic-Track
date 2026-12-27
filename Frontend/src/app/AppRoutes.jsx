@@ -22,6 +22,8 @@ import AdminDashboard from '../pages/admin/AdminDashboard'
 import ManageReports from '../pages/admin/ManageReports'
 import ManageUsers from '../pages/admin/ManageUsers'
 
+import ManageCategories from '../pages/admin/ManageCategories'
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -101,8 +103,8 @@ function AppRoutes() {
             />
 
             <Route
-              path="categories"
-              element={<Placeholder title="Manage Categories" />}
+             path="categories"
+             element={<ManageCategories />}
             />
           </Route>
         </Route>
