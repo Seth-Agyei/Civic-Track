@@ -23,6 +23,7 @@ import ManageReports from '../pages/admin/ManageReports'
 import ManageUsers from '../pages/admin/ManageUsers'
 
 import ManageCategories from '../pages/admin/ManageCategories'
+import ManageDepartments from '../pages/admin/ManageDepartments'
 
 function AppRoutes() {
   return (
@@ -98,10 +99,9 @@ function AppRoutes() {
             />
 
             <Route
-              path="departments"
-              element={<Placeholder title="Manage Departments" />}
+             path="departments"
+             element={<ManageDepartments />}
             />
-
             <Route
              path="categories"
              element={<ManageCategories />}

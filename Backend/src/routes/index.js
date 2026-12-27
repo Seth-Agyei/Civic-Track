@@ -5,7 +5,7 @@ import { Router } from 'express';
 //import routes 
 import authRoutes from './auth.routes.js';
 import categoriesRoutes from './categories.routes.js';
-import departmentRoutes from './departments.routes.js';
+import departmentRoutes from './department.routes.js';
 import userRoutes from './users.routes.js';
 import reportRoutes from './reports.routes.js';
 
@@ -35,7 +35,7 @@ const routerAPI = (api) => {
   // Register categories routes
   router.use('/categories', categoriesRoutes);
 
-  // Register departments routes
+  // Register department routes
   router.use('/departments', departmentRoutes);
 
 };
