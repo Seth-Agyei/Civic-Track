@@ -124,20 +124,7 @@ function AdminDashboard() {
         </Link>
       </header>
 
-      <section className="admin-construction-notice">
-        <span className="admin-construction-icon" aria-hidden="true">
-          🚧
-        </span>
-
-        <div>
-          <h2>Dashboard under construction</h2>
-          <p>
-            This dashboard currently provides report statistics and recent
-            report activity. Additional administrative dashboard features
-            are still being developed.
-          </p>
-        </div>
-      </section>
+      
 
       {loading ? (
         <div className="admin-panel admin-dashboard-message">
