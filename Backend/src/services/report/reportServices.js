@@ -167,6 +167,36 @@ export class ReportService {
   }
 
   /**
+   * Retrieve reports assigned to one department personnel member.
+   */
+  async listAssignedToPersonnel(userId) {
+    try {
+      const reports = await Report.findAll({
+        include: [
+          {
+            model: ReportAssignment,
+            as: 'assignments',
+            where: { assignTo: userId },
+            required: true,
+          },
+          { model: Category, as: 'category' },
+          { model: ReportStatusHistory, as: 'statusHistory' },
+        ],
+        order: [['createdAt', 'DESC']],
+      });
+
+      return reports;
+
+    } catch (error) {
+      if (error.isBoom) throw error;
+
+      throw Boom.badImplementation(
+        'Unable to retrieve your assigned reports'
+      );
+    }
+  }
+
+  /**
    * Update report details.
    */
   async updateOne(id, updatedData, userId, role) {
