@@ -1,5 +1,5 @@
-# Created by https://www.toptal.com/developers/gitignore/api/react,node,windows,linux,macos
-# Edit at https://www.toptal.com/developers/gitignore?templates=react,node,windows,linux,macos
+# Created by https://www.toptal.com/developers/gitignore/api/react,macos,linux,windows,node
+# Edit at https://www.toptal.com/developers/gitignore?templates=react,macos,linux,windows,node
 
 ### Linux ###
 *~
@@ -172,9 +172,6 @@ dist
 
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
-.vscode/*
-!.vscode/extensions.json
-.idea/
 
 # yarn v2
 .yarn/cache
@@ -231,4 +228,14 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-# End of https://www.toptal.com/developers/gitignore/api/react,node,windows,linux,macos
+# Environment files
+.env.*
+!.env.example
+
+# Backend uploads
+Backend/uploads/
+
+# Docker local data
+postgres_data/
+
+# End of https://www.toptal.com/developers/gitignore/api/react,macos,linux,windows,node
