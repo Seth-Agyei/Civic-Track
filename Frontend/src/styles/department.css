@@ -1,0 +1,467 @@
+
+.department-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  width: 100%;
+  color: #1f2937;
+}
+
+.department-page-header,
+.department-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.department-page-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #172b24;
+}
+
+.department-page-header p,
+.department-section-header p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.department-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: #16734a;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.department-primary-button:hover {
+  background: #105b39;
+}
+
+.department-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.department-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.department-summary-card span {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.department-summary-card strong {
+  color: #172b24;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.department-summary-card small {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.department-content-card {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.department-section-header {
+  margin-bottom: 20px;
+}
+
+.department-section-header h2 {
+  margin: 0 0 6px;
+  color: #172b24;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.department-section-header > a {
+  color: #16734a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.department-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.department-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.department-table th {
+  padding: 13px 15px;
+  background: #f8faf9;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.department-table td {
+  padding: 16px 15px;
+  border-bottom: 1px solid #edf0ee;
+  color: #4b5563;
+  font-size: 13px;
+}
+
+.department-table td strong,
+.department-table td small {
+  display: block;
+}
+
+.department-table td strong {
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.department-table td small {
+  margin-top: 5px;
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.department-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.department-status.submitted {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.department-status.under-review {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.department-status.assigned {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.department-status.in-progress {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.department-status.resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.department-status.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.department-message {
+  padding: 40px 20px;
+  color: #6b7280;
+  text-align: center;
+  font-size: 14px;
+}
+
+.department-message h3 {
+  margin: 0 0 8px;
+  color: #374151;
+  font-size: 16px;
+}
+
+.department-message p {
+  margin: 0;
+}
+
+.department-error {
+  padding: 13px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.department-quick-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.department-quick-links a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.department-quick-links a:hover {
+  border-color: #16734a;
+  transform: translateY(-2px);
+}
+
+.department-quick-links strong {
+  color: #16734a;
+  font-size: 15px;
+}
+
+.department-quick-links span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .department-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .department-page {
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .department-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .department-page-header h1 {
+    font-size: 23px;
+  }
+
+  .department-primary-button {
+    width: 100%;
+  }
+
+  .department-summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .department-summary-card {
+    padding: 15px;
+  }
+
+  .department-summary-card strong {
+    font-size: 25px;
+  }
+
+  .department-content-card {
+    padding: 15px;
+  }
+
+  .department-section-header {
+    align-items: flex-start;
+  }
+
+  .department-quick-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Assigned Reports page */
+
+.department-filter-bar {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.department-filter-bar input,
+.department-filter-bar select,
+.department-status-update select {
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  font-size: 13px;
+  outline: none;
+}
+
+.department-filter-bar input {
+  flex: 1;
+}
+
+.department-filter-bar input:focus,
+.department-filter-bar select:focus,
+.department-status-update select:focus {
+  border-color: #16734a;
+  box-shadow: 0 0 0 3px rgba(22, 115, 74, 0.1);
+}
+
+.department-filter-bar select {
+  min-width: 170px;
+}
+
+.department-text-button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #e8f5ee;
+  color: #16734a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.department-text-button:hover {
+  background: #d4eddf;
+}
+
+.department-text-button:disabled,
+.department-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.department-success {
+  padding: 13px 16px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 13px;
+}
+
+.department-report-details {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.department-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.department-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.department-details-grid span,
+.department-description > span {
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.department-details-grid strong {
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.department-description {
+  padding: 18px;
+  border-radius: 8px;
+  background: #f8faf9;
+}
+
+.department-description p {
+  margin: 10px 0 0;
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.department-status-update {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.department-status-update > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  max-width: 350px;
+}
+
+.department-status-update label {
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .department-filter-bar {
+    flex-direction: column;
+  }
+
+  .department-filter-bar select {
+    width: 100%;
+  }
+
+  .department-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .department-status-update {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .department-status-update > div {
+    max-width: none;
+  }
+}
+
+@media (max-width: 450px) {
+  .department-details-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -25,6 +25,10 @@ import ManageUsers from '../pages/admin/ManageUsers'
 import ManageCategories from '../pages/admin/ManageCategories'
 import ManageDepartments from '../pages/admin/ManageDepartments'
 
+import DepartmentDashboard from '../pages/department/DepartmentDashboard';
+import AssignedReports from '../pages/department/AssignedReports';
+import CompletedReports from '../pages/department/CompletedReports';
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -120,17 +124,17 @@ function AppRoutes() {
           <Route path="/department" element={<DepartmentLayout />}>
             <Route
               path="dashboard"
-              element={<Placeholder title="Department Dashboard" />}
+              element={<DepartmentDashboard />}
             />
 
             <Route
               path="assigned-reports"
-              element={<Placeholder title="Assigned Reports" />}
+              element={<AssignedReports />}
             />
 
             <Route
               path="completed-reports"
-              element={<Placeholder title="Completed Reports" />}
+              element={<CompletedReports />}
             />
           </Route>
         </Route>
