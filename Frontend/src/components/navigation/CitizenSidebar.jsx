@@ -34,9 +34,6 @@ function CitizenSidebar() {
           Track Reports
         </NavLink>
 
-        <NavLink to="/citizen/notifications">
-          Notifications
-        </NavLink>
 
         <NavLink to="/citizen/profile">
           My Profile

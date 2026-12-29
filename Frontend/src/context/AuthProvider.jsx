@@ -1,9 +1,8 @@
-
 import { useState } from 'react'
 import AuthContext from './AuthContext'
+import { clearAuthSession } from './AuthSession'
 
 function AuthProvider({ children }) {
-  // Restore the previous login session when the application starts.
   const [user, setUser] = useState(() => {
     try {
       const token = localStorage.getItem('civictrack_token')
@@ -13,26 +12,23 @@ function AuthProvider({ children }) {
         return JSON.parse(savedUser)
       }
 
+      clearAuthSession()
       return null
     } catch {
-      localStorage.removeItem('civictrack_token')
-      localStorage.removeItem('civictrack_user')
+      clearAuthSession()
       return null
     }
   })
 
   const isAuthenticated = Boolean(user)
 
-  // Save the authenticated user.
   function login(userData) {
     localStorage.setItem('civictrack_user', JSON.stringify(userData))
     setUser(userData)
   }
 
-  // Clear the authentication session.
   function logout() {
-    localStorage.removeItem('civictrack_token')
-    localStorage.removeItem('civictrack_user')
+    clearAuthSession()
     setUser(null)
   }
 

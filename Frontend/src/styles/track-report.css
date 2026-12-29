@@ -1,0 +1,294 @@
+
+/* =========================================
+   TRACK REPORTS PAGE
+========================================= */
+
+.track-reports-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Reports summary */
+.track-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--ct-border);
+  border-radius: 12px;
+  background: var(--ct-surface);
+}
+
+.track-summary h2 {
+  margin: 0;
+  color: var(--ct-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.track-summary p {
+  margin-top: 5px;
+  color: var(--ct-muted);
+  font-size: 13px;
+}
+
+.track-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Report cards */
+.track-reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.track-report-card {
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid var(--ct-border);
+  border-radius: 14px;
+  background: var(--ct-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.track-report-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ct-border);
+}
+
+.track-reference {
+  margin-bottom: 7px;
+  color: var(--ct-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.track-report-title {
+  margin: 0;
+  color: var(--ct-text);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.track-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.track-status-submitted {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.track-status-in-progress {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.track-status-resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.track-status-rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.track-status-default {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Report metadata */
+.track-report-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+  padding: 16px;
+  border-radius: 9px;
+  background: var(--ct-page-bg);
+}
+
+.track-meta-label {
+  margin-bottom: 6px;
+  color: var(--ct-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.track-meta-value {
+  color: var(--ct-text);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Status history */
+.track-history {
+  margin-top: 24px;
+}
+
+.track-history-title {
+  margin-bottom: 20px;
+  color: var(--ct-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.track-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.track-timeline-item {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.track-timeline-item:not(:last-child)::before {
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  background: #bbf7d0;
+  content: '';
+}
+
+.track-timeline-marker {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  flex-shrink: 0;
+  border: 3px solid #dcfce7;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.track-timeline-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.track-timeline-status {
+  color: var(--ct-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.track-timeline-date {
+  margin-top: 5px;
+  color: var(--ct-muted);
+  font-size: 12px;
+}
+
+.track-timeline-comment {
+  margin-top: 9px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--ct-page-bg);
+  color: var(--ct-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Report link */
+.track-report-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--ct-border);
+}
+
+.track-details-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border: 1px solid #15803d;
+  border-radius: 8px;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.track-details-link:hover {
+  background: #15803d;
+  color: #ffffff;
+}
+
+/* Loading, empty and error states */
+.track-state {
+  padding: 40px 24px;
+  border: 1px solid var(--ct-border);
+  border-radius: 12px;
+  background: var(--ct-surface);
+  color: var(--ct-muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.track-state-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 640px) {
+  .track-summary {
+    padding: 18px;
+  }
+
+  .track-report-card {
+    padding: 18px;
+  }
+
+  .track-report-header {
+    flex-direction: column;
+  }
+
+  .track-report-meta {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .track-report-footer {
+    justify-content: stretch;
+  }
+
+  .track-details-link {
+    width: 100%;
+  }
+}

@@ -17,6 +17,8 @@ import CitizenDashboard from '../pages/citizen/CitizenDashboard'
 import MyReports from '../pages/citizen/MyReports'
 import ReportDetails from '../pages/citizen/ReportDetails'
 import SubmitReport from '../pages/citizen/SubmitReport'
+import TrackReports from '../pages/citizen/TrackReports'
+import MyProfile from '../pages/citizen/MyProfile'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import ManageReports from '../pages/admin/ManageReports'
@@ -67,19 +69,15 @@ function AppRoutes() {
               element={<ReportDetails />}
             />
 
-            <Route
-              path="track-reports"
-              element={<Placeholder title="Track Reports" />}
-            />
+           <Route
+            path="track-reports"
+            element={<TrackReports />}
+           />
 
-            <Route
-              path="notifications"
-              element={<Placeholder title="Notifications" />}
-            />
-
+          
             <Route
               path="profile"
-              element={<Placeholder title="My Profile" />}
+              element={<MyProfile />}
             />
           </Route>
         </Route>
