@@ -15,7 +15,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "dev-dep": "npm install && npm install nodemon morgan eslint eslint-config-prettier eslint-plugin-prettier prettier --save-dev -D",
-    "env-var": "cp ./env/.envexample ./.env && echo \"Environment variables injected\"",
+    "env-var": "cp ./env/.env.example ./.env && echo \"Environment variables injected\"",
     "test": "echo \"Error: no test specified\" && exit 1",
     "migrations:generate": "sequelize-cli migration:generate --options-path .sequelizerc.cjs --name",
     "migrations:run": "sequelize-cli db:migrate --options-path .sequelizerc.cjs",
