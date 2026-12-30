@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment files and secrets
+.env
+.env.*
+env/
+
+# Logs
+*.log
+logs/
+
+# Uploaded files
+uploads/
+
+# Test and coverage output
+coverage/
+.nyc_output/
+
+# Git and editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
