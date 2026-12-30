@@ -1,100 +1,160 @@
-# Sprint 4 Review – Frontend Development
+# Sprint 5 Review – System Testing, Deployment and Finalization
 
 ## 1. Sprint Information
 
 | Item | Details |
 |---|---|
-| Sprint | Sprint 4 – Frontend Development |
-| Start Date | 18 December 2026 |
-| End Date | 25 December 2026 |
+| Sprint | Sprint 5 – System Testing, Deployment and Finalization |
+| Start Date | 28 December 2026 |
+| End Date | 30 December 2026 |
 | Product Owner | Seth Agyei |
 | Scrum Master | Cristian Camilo |
 | Developer | Seth Agyei |
+| Repository | https://github.com/Seth-Agyei/Civic-Track |
 
 ## 2. Sprint Goal
 
-The goal of Sprint 4 was to develop the CivicTrack frontend using React, establish the application structure, and integrate the frontend with the existing backend API.
+The goal of Sprint 5 was to complete the final system testing, resolve critical defects, configure the production environment, deploy the CivicTrack application, verify its live functionality, and prepare the final technical documentation and handover.
 
-The sprint focused on authentication, citizen reporting, report tracking, administrator management, and the department personnel workflow.
+The sprint focused on making CivicTrack accessible in a production environment and confirming that its major user workflows operated correctly.
 
 ## 3. Work Completed
 
-The following features were implemented during the sprint:
+### 3.1 System Testing and Defect Resolution
 
-### Frontend Foundation
-- Set up the React frontend project structure.
-- Configured application routing and layouts.
-- Implemented registration and login pages.
-- Implemented authentication state and protected routes.
+- Conducted functional and end-to-end testing of the application.
+- Tested the Citizen, Administrator, and Responsible Department Personnel workflows.
+- Identified and addressed issues affecting application functionality and deployment readiness.
+- Verified frontend linting and production build checks.
+- Reviewed backend installation and syntax checks through GitHub Actions.
 
-### Citizen Features
-- Implemented the citizen dashboard and report listing.
-- Developed the infrastructure report submission form.
-- Implemented report details and status tracking.
+### 3.2 Production Environment Configuration
 
-### Administrator Features
-- Developed the administrator report management interface.
-- Implemented category management.
-- Implemented department management.
-- Supported the assignment of reports to responsible department personnel.
+- Configured the production frontend and backend environment variables.
+- Configured the backend to communicate with the production PostgreSQL database.
+- Configured Cross-Origin Resource Sharing (CORS) for the deployed frontend.
+- Implemented optional database SSL configuration for production connectivity.
+- Disabled unnecessary SQL logging in production.
 
-### Department Personnel Features
-- Implemented the department personnel dashboard.
-- Enabled personnel to view reports assigned to them.
-- Implemented report status updates, including In Progress and Resolved.
-- Added a completed reports view.
-- Enforced assignment-based access to reports.
+### 3.3 Backend and Database Deployment
 
-### API Integration and Testing
-- Integrated the frontend with the backend API using Axios.
-- Tested authentication and role-based navigation.
-- Tested the report submission and assignment workflow.
-- Verified report status updates across the citizen, administrator, and department personnel portals.
-- Ran frontend linting and production build checks successfully.
+- Deployed the CivicTrack backend API to Render.
+- Provisioned a production PostgreSQL database on Render.
+- Connected the backend application to the production database.
+- Executed 13 database migrations successfully.
+- Executed 3 seeders to initialize the reference data.
+- Verified the initialization of 3 roles, 6 departments, and 10 categories.
+- Created the production Administrator account using the existing administrator creation script.
 
-## 4. Sprint Deliverables
+### 3.4 Frontend Deployment
 
-The sprint produced the following deliverables:
+- Deployed the React frontend application to Render.
+- Configured the frontend to communicate with the production backend API.
+- Verified communication between the frontend, backend, and production database.
 
-1. A structured React frontend application.
-2. Registration and login interfaces.
-3. Protected routes and role-based dashboards.
-4. Citizen report submission and tracking functionality.
-5. Administrator report, category, and department management interfaces.
-6. Department personnel report management workflow.
-7. Axios-based backend API integration.
-8. Tested frontend functionality and responsiveness.
+### 3.5 Docker Containerization and Automated Publishing
 
-## 5. Testing and Verification
+- Completed Docker containerization and automated Docker image publishing to GitHub Container Registry (GHCR).
+- Configured and verified the relevant GitHub Actions workflow.
+- Confirmed successful automated publishing through the GitHub Actions pipeline.
 
-The following checks and functional tests were completed:
+### 3.6 Live System Verification
 
-- `npm run lint` – Passed.
-- `npm run build` – Passed.
-- Citizen registration and login were tested.
-- Administrator access and management workflows were tested.
-- Department personnel account creation and department assignment were tested.
-- Department personnel login and assigned report retrieval were tested.
-- Report assignment and status updates were tested.
-- Completed reports were verified.
-- Updated report statuses were checked from the relevant user portals.
-- Assignment-based report access restrictions were verified.
+The deployed application was tested using all three user roles.
 
-## 6. Sprint Outcome
+**Citizen**
+- Verified Citizen login.
+- Submitted an infrastructure report.
+- Viewed and tracked submitted reports.
+- Verified that report status changes were reflected in the Citizen interface.
+- Verified the Citizen profile functionality.
 
-The sprint goal was substantially achieved. CivicTrack now has frontend interfaces for citizens, administrators, and responsible department personnel, with the main reporting and report-management workflows connected to the backend API.
+**Administrator**
+- Verified Administrator login and dashboard access.
+- Viewed submitted reports.
+- Assigned reports to responsible department personnel.
+- Verified department and category management.
 
-The implementation was completed through dedicated feature branches and pull requests merged into the main branch.
+**Responsible Department Personnel**
+- Verified personnel login and dashboard access.
+- Viewed reports assigned to the personnel account.
+- Updated report statuses.
+- Verified that status changes were reflected in the other relevant user interfaces.
 
-## 7. Deviations and Observations
+**Cross-role workflow verification**
 
-- Additional work was included during the sprint to support category management, department management, and the department personnel workflow.
-- The scope expanded beyond the original ten frontend backlog items.
-- Time constraints limited the opportunity for further visual refinement.
-- The priority remained completing and verifying the essential application workflows.
+The complete report lifecycle was successfully tested:
+
+1. A Citizen submitted an infrastructure report.
+2. The Administrator viewed and assigned the report.
+3. Responsible Department Personnel accessed the assigned report.
+4. Department Personnel updated the report status.
+5. The Citizen tracked the report and viewed the updated status.
+
+The workflow was successfully verified in the production environment.
+
+## 4. Production Deployment Information
+
+| Component | Production Platform | Status |
+|---|---|---|
+| Frontend | Render | Deployed |
+| Backend API | Render | Deployed |
+| PostgreSQL Database | Render | Connected |
+| Docker Image Registry | GitHub Container Registry | Publishing verified |
+
+**Live Application URLs**
+
+- Frontend: https://civictrack-frontend-095g.onrender.com
+- Backend API: https://civictrack-backend-4lpq.onrender.com
+
+## 5. Testing and Verification Results
+
+| Test Area | Result |
+|---|---|
+| Citizen authentication | PASS |
+| Administrator authentication | PASS |
+| Department Personnel authentication | PASS |
+| Citizen report submission | PASS |
+| Administrator report management | PASS |
+| Report assignment | PASS |
+| Department Personnel assigned-report access | PASS |
+| Report status updates | PASS |
+| Citizen report tracking | PASS |
+| Department management | PASS |
+| Category management | PASS |
+| Cross-role report lifecycle | PASS |
+| Production database connectivity | PASS |
+| Frontend lint and build checks | PASS |
+| Backend installation and syntax checks | PASS |
+| Automated GHCR publishing | PASS |
+| Report photo upload in production | NOT IMPLEMENTED |
+| Notifications in production | NOT IMPLEMENTED |
+
+## 6. Outstanding Items and Limitations
+
+Although the major CivicTrack workflows were successfully deployed and verified, two features remain unavailable in the production application:
+
+- **Report Photo Upload:** Photo upload functionality was not implemented and verified in the live production environment.
+- **Notifications:** The notification functionality was not implemented and verified in the live production environment.
+
+These limitations are documented to ensure that the final project handover accurately reflects the capabilities of the deployed application.
+
+## 7. Sprint Outcome
+
+The primary objective of Sprint 5 was achieved.
+
+CivicTrack was successfully deployed to a live production environment, with the frontend, backend API, and PostgreSQL database communicating correctly.
+
+The major workflows for Citizens, Administrators, and Responsible Department Personnel were verified. The complete report lifecycle, from submission through assignment and status updates to Citizen tracking, worked successfully in production.
+
+Docker image publishing was also completed and verified through GitHub Actions.
+
+The final technical documentation was updated to reflect the deployment configuration, database setup, testing results, and known production limitations.
 
 ## 8. Conclusion
 
-Sprint 4 delivered the main frontend functionality required for CivicTrack. Citizens can submit and track infrastructure reports, administrators can manage reports and supporting records, and responsible department personnel can process reports assigned to their departments.
+Sprint 5 successfully brought CivicTrack to a deployed and tested production state. The application supports its three main user roles and the essential public infrastructure reporting workflow.
 
-The sprint provides a functional frontend foundation for the continued development and improvement of CivicTrack.
+Although report photo upload and notifications remain outstanding, the core application functionality was successfully deployed and verified.
+
+The sprint concludes the planned system testing, deployment, and finalization phase of CivicTrack, leaving the project ready for final academic demonstration and evaluation.
