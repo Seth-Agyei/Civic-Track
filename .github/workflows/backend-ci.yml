@@ -119,6 +119,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Validate production frontend API URL
+        if: github.event_name == 'push'
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          if [ -z "$VITE_API_BASE_URL" ]; then
+            echo "::error::Set the VITE_API_BASE_URL repository variable before publishing production images."
+            exit 1
+          fi
+
       - name: Build and publish backend image
         uses: docker/build-push-action@v6
         with:
