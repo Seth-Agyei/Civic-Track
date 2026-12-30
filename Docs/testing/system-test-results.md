@@ -1,87 +1,54 @@
-# CivicTrack – System Testing Results
+## 9. Production Deployment Verification
 
-## 1. Testing Information
+### 9.1 Testing Information
 
 | Item | Details |
 |---|---|
 | Project | CivicTrack |
-| Sprint | Sprint 5 |
-| Issue | CT-S5-TDF-01 |
-| Testing Type | End-to-End System Testing |
-| Testing Environment | Local Development |
-| Frontend URL | http://localhost:3355 |
-| Testing Date | 29 December 2026 |
-| Tester | Seth Agyei |
+| Testing Type | Production Verification |
+| Testing Environment | Render Production |
+| Frontend URL | https://civictrack-frontend-095g.onrender.com |
+| Backend URL | https://civictrack-backend-4lpq.onrender.com |
+| Testing Date | 30 December 2026 |
 
-## 2. Citizen Module Testing
+### 9.2 Production Module Verification
 
-| Test Case | Expected Result | Actual Result | Status |
-|---|---|---|---|
-| Citizen registration | Account is created successfully | Registration successful | PASS |
-| Citizen login | Citizen accesses dashboard | Login successful | PASS |
-| Dashboard loading | Dashboard displays reports | Worked after re-login | PASS |
-| Report submission | Report is submitted successfully | Submission successful | PASS |
-| My Reports | Submitted reports are displayed | Reports displayed | PASS |
-| Report details | Selected report details are displayed | Details displayed | PASS |
-| Photo upload | Citizen can attach a report photo | Not implemented | NOT IMPLEMENTED |
-| Track Reports | Citizen can track report progress | Under development | NOT IMPLEMENTED |
-| Notifications | Citizen receives notifications | Under development | NOT IMPLEMENTED |
-| Citizen Profile | Citizen can view and manage profile | Under development | NOT IMPLEMENTED |
+| Test Case | Actual Result | Status |
+|---|---|---|
+| Administrator login | Successful | PASS |
+| Administrator dashboard | Loads successfully | PASS |
+| Manage Departments | All departments accessible and manageable | PASS |
+| Manage Categories | All categories accessible and manageable | PASS |
+| Citizen registration | Successful | PASS |
+| Citizen login | Successful | PASS |
+| Citizen dashboard | Loads successfully | PASS |
+| Track Reports | Working | PASS |
+| Citizen Profile | Working | PASS |
+| Department Personnel account creation | Administrator successfully creates accounts | PASS |
+| Department Personnel login | Successful | PASS |
+| Department dashboard | Loads successfully | PASS |
+| Assigned Reports | Working | PASS |
+| Report status updates | Working | PASS |
+| Report photo upload | Not available in production | NOT IMPLEMENTED |
+| Notifications | Not available in production | NOT IMPLEMENTED |
 
-## 3. Administrator Module Testing
+### 9.3 Production Cross-Role Workflow
 
-| Test Case | Expected Result | Actual Result | Status |
-|---|---|---|---|
-| Administrator dashboard | Dashboard loads successfully | Working | PASS |
-| Manage Users | Registered users are displayed | Working | PASS |
-| Manage Departments | Departments are displayed | Working | PASS |
-| Manage Categories | Categories are displayed | Working | PASS |
-| Manage Reports | Reports can be managed | Working | PASS |
-| Report Assignment | Reports can be assigned to departments | Working | PASS |
+| Test Case | Actual Result | Status |
+|---|---|---|
+| Citizen submits report | Successful | PASS |
+| Administrator views submitted report | Successful | PASS |
+| Administrator assigns report | Successful | PASS |
+| Department Personnel views assigned report | Successful | PASS |
+| Department Personnel updates report status | Successful | PASS |
+| Citizen tracks updated report status | Successful | PASS |
 
-## 4. Department Personnel Module Testing
+### 9.4 Production Deployment Conclusion
 
-| Test Case | Expected Result | Actual Result | Status |
-|---|---|---|---|
-| Department Personnel login | Personnel accesses department dashboard | Working | PASS |
-| Assigned Reports | Assigned reports are displayed | Working | PASS |
-| Update Report Status | Personnel can update report status | Working | PASS |
+CivicTrack was successfully deployed to Render, with the frontend, backend and PostgreSQL database operating together.
 
-## 5. Cross-Role Workflow Testing
+Production verification confirmed that the Administrator, Citizen and Responsible Department Personnel modules are operational. The main report lifecycle, including submission, assignment, status updates and citizen tracking, was also successfully tested.
 
-| Test Case | Expected Result | Actual Result | Status |
-|---|---|---|---|
-| Citizen submits report | Report is saved and available to Administrator | Working | PASS |
-| Administrator assigns report | Report is assigned to a department | Working | PASS |
-| Personnel updates report | Updated status is saved | Working | PASS |
-| Citizen views updated status | Citizen sees the latest status | Working | PASS |
+Report photo upload and notification functionality remain outstanding and require further implementation and testing.
 
-## 6. Authentication and Authorization Testing
-
-| Test Case | Expected Result | Actual Result | Status |
-|---|---|---|---|
-| Invalid login credentials | Login is rejected with an error | Working | PASS |
-| Citizen accesses Admin dashboard | Access is restricted | Redirected to Citizen area | PASS |
-| Citizen accesses Department dashboard | Access is restricted | Redirected to Citizen area | PASS |
-| Personnel accesses Admin dashboard | Access is restricted | Redirected to Department area | PASS |
-| Administrator accesses Department dashboard | Access is restricted | Redirected to Admin area | PASS |
-| Logout | User is logged out and redirected to login | Working | PASS |
-| Protected page after logout | Unauthenticated access is denied | Redirected to login | PASS |
-
-## 7. Outstanding Items
-
-The following requirements remain incomplete and must be addressed before final system acceptance:
-
-1. Implement report photo upload.
-2. Complete the Citizen Track Reports functionality.
-3. Complete the notification functionality.
-4. Complete the Citizen Profile functionality.
-5. Investigate session expiration handling so expired sessions provide a clear login experience.
-
-## 8. Testing Conclusion
-
-The end-to-end testing exercise confirmed that the core CivicTrack reporting workflow is operational across Citizen, Administrator, and Responsible Department Personnel roles.
-
-Report submission, administrative management, department assignment, report status updates, authentication, and role-based access restrictions were successfully tested.
-
-However, photo upload, report tracking, notifications, and Citizen Profile functionality remain incomplete. These requirements must be addressed and retested before CivicTrack can be considered ready for final production deployment.
+The production deployment demonstrates that the core CivicTrack reporting workflow is operational, although the outstanding features must be completed before full system acceptance.

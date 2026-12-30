@@ -1,157 +1,404 @@
+
 # CivicTrack DevOps and Container Deployment
 
-## 1. Architecture
+## 1. Overview
 
-CivicTrack is split into independently deployable frontend and backend containers:
+This document describes the DevOps practices, container configuration, continuous integration and deployment workflow, and production hosting setup for CivicTrack.
 
-| Component | Technology | Container port | Build context |
-|---|---|---:|---|
-| Frontend | React 19, Vite, Nginx | 80 | `./Frontend` |
-| Backend | Node.js 24, Express 5, Sequelize | 7799 | `./Backend` |
-| Database | PostgreSQL 16 | 5432 (database service) | Managed or separately operated |
+CivicTrack is a Ghanaian public infrastructure reporting platform. Its deployment architecture separates the frontend, backend API and PostgreSQL database.
 
-The frontend is built into static assets and served by Nginx. Nginx provides the `/health` endpoint and a React Router fallback. The backend starts with `npm start`, connects to PostgreSQL before listening, and reads its runtime configuration from environment variables.
+The project uses Docker for containerization, GitHub Actions for automated checks and container image publishing, GitHub Container Registry (GHCR) for image storage, and Render for production hosting.
 
-There is no root Docker Compose configuration in this repository. The CI/CD workflow builds the existing Dockerfiles independently; it does not add a second local development orchestration setup.
+## 2. System Architecture
 
-## 2. Published GHCR images
+The application consists of three main components:
 
-The workflow derives the lowercased owner/repository path from `GITHUB_REPOSITORY` and publishes:
+| Component | Technology | Responsibility |
+|---|---|---|
+| Frontend | React 19, Vite, Nginx | User interface and client-side routing |
+| Backend | Node.js 24, Express 5, Sequelize 6 | REST API, authentication and application logic |
+| Database | PostgreSQL 16 | Persistent application data |
 
-- Backend: `ghcr.io/seth-agyei/civic-track-backend`
-- Frontend: `ghcr.io/seth-agyei/civic-track-frontend`
+### 2.1 Frontend
 
-Each published image receives a full commit SHA tag in the form `sha-<40-character-commit-sha>`. A push to `main` also receives the mutable `latest` tag. A pushed Git tag such as `v1.0.0` publishes the matching version tag. Release-tag builds do not create or move `latest`.
+The frontend is a React application built using Vite.
 
-Use the SHA or release-version tag when you need a reproducible deployment. Treat `latest` as a convenience pointer, not as an immutable deployment reference.
+Responsibilities include:
+- User registration and login.
+- Role-based dashboards.
+- Infrastructure report submission and tracking.
+- Administrator management interfaces.
+- Department Personnel interfaces.
+- Communication with the backend REST API.
 
-## 3. GitHub Actions behavior
+The production container uses Nginx to serve the built frontend application.
 
-Workflow: `.github/workflows/backend-ci.yml`
+The frontend Docker image is published as:
 
-### Pull requests targeting main
+`ghcr.io/seth-agyei/civic-track-frontend`
 
-- Installs backend dependencies and checks JavaScript syntax.
-- Installs frontend dependencies, runs ESLint, and runs the Vite production build.
-- Builds both Docker images with Buildx.
-- Does not log in to GHCR and does not push images or change production tags.
+### 2.2 Backend
 
-### Pushes to main
+The backend is a Node.js application using Express 5 and Sequelize 6.
 
-After backend and frontend checks pass, the workflow logs in using the automatically provided `GITHUB_TOKEN`, builds both images, and publishes SHA and `latest` tags. BuildKit GitHub Actions cache is configured separately for each image.
+Responsibilities include:
+- Authentication and authorization.
+- User and role management.
+- Department and category management.
+- Infrastructure report management.
+- Report assignment and status updates.
+- Database communication.
 
-### Version tags
+The backend API uses port `7799` by default.
 
-Pushing a tag matching `v*` runs the same checks and publishes SHA and version tags for both images. The release event does not publish `latest`.
+The backend Docker image is published as:
 
-### Manual workflow dispatch
+`ghcr.io/seth-agyei/civic-track-backend`
 
-Manual runs perform checks and Docker builds but do not publish images. Publishing is deliberately limited to Git push events for `main` and version tags.
+### 2.3 Database
 
-## 4. Repository configuration
+CivicTrack uses PostgreSQL 16.
 
-Add this GitHub Actions repository variable before publishing a frontend image intended for deployment:
+Sequelize manages database connectivity, models and migrations.
 
-- Name: `VITE_API_BASE_URL`
-- Value: the complete public backend API base URL, including the API prefix, for example `https://<your-backend-host>/api/v1`
+Database credentials are supplied through environment variables rather than hardcoded in application source files.
 
-This is a Vite build-time variable. It is embedded into the static frontend during the Docker build; changing a Render environment variable on the Nginx service after the image has been built will not rewrite it. Rebuild and republish the frontend image when the API URL changes.
+## 3. Docker Configuration
 
-The workflow uses the repository's `GITHUB_REPOSITORY` context to derive lowercase image names. No personal access token is required. The workflow requests `contents: read` and grants `packages: write` only to the image publishing job.
+Docker is used to package the application components into containers.
 
-## 5. Pulling images locally
+The backend and frontend have separate Docker configurations.
 
-For public packages, Docker can pull without authentication:
+The local Docker Compose configuration is located in:
+
+`Backend/docker-compose.yml`
+
+It manages the local PostgreSQL database and PgAdmin services.
+
+The local database container is named:
+
+`civictrack-db`
+
+The local PostgreSQL container uses port `5432` internally and host port `5544`.
+
+Docker Compose is primarily used for local development and database management. The production deployment uses separate Render services.
+
+## 4. GitHub Container Registry
+
+CivicTrack uses GitHub Container Registry (GHCR) to store Docker images.
+
+Published images:
+
+| Component | Image |
+|---|---|
+| Backend | `ghcr.io/seth-agyei/civic-track-backend` |
+| Frontend | `ghcr.io/seth-agyei/civic-track-frontend` |
+
+The images support deployment without requiring the production hosting environment to build directly from the source repository.
+
+## 5. Continuous Integration and Deployment
+
+GitHub Actions automates application validation and Docker image publishing.
+
+The workflow is located at:
+
+`.github/workflows/backend-ci.yml`
+
+### 5.1 Pull Request Checks
+
+When changes are submitted through a pull request, the workflow performs validation checks.
+
+These include:
+- Frontend dependency installation.
+- Frontend ESLint checks.
+- Frontend production build.
+- Backend dependency installation.
+- Backend JavaScript syntax checks.
+- Backend Docker image build.
+- Frontend Docker image build.
+
+Pull request validation does not publish production container images.
+
+### 5.2 Main Branch Image Publishing
+
+When changes are pushed to the `main` branch, the workflow builds and publishes the backend and frontend images to GHCR.
+
+The published tags include the commit SHA and `latest`.
+
+### 5.3 Version Tags
+
+When a version tag is pushed, the workflow publishes images using the commit SHA and version tag.
+
+### 5.4 Manual Workflow Execution
+
+Manual workflow execution through GitHub Actions performs the configured build operations without automatically publishing images.
+
+### 5.5 Frontend Build Variable
+
+The frontend API URL is configured using the GitHub repository variable:
+
+`VITE_API_BASE_URL`
+
+This is a Vite build-time variable. Changing it requires a new frontend build and deployment.
+
+## 6. Environment Configuration
+
+Sensitive configuration values must be provided through environment variables.
+
+They must not be committed to GitHub.
+
+### 6.1 Backend Environment Variables
+
+The backend uses the following configuration variables:
+
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV` | Application environment |
+| `API_PORT` | Backend API port |
+| `DIALECT` | Database dialect |
+| `DB_HOST` | Database hostname |
+| `DB_PORT` | Database port |
+| `DB_NAME` | Database name |
+| `DB_USER` | Database username |
+| `DB_PASSWORD` | Database password |
+| `API_KEY` | Application API key |
+| `AUTH_API_JWT_SECRET_KEY` | JWT authentication secret |
+| `CORS_ORIGIN` | Permitted frontend origin |
+| `TRUST_PROXY_HOPS` | Trusted proxy configuration |
+| `DB_SSL` | Enables optional database SSL configuration |
+
+The actual values must be configured securely in the relevant deployment environment.
+
+### 6.2 Frontend Environment Variable
+
+The frontend uses:
+
+`VITE_API_BASE_URL`
+
+This variable identifies the backend API base URL.
+
+It is embedded during the Vite production build and must be configured before building the frontend image.
+
+## 7. Database Migrations and Seeders
+
+Sequelize migrations are used to create and update the database schema.
+
+Seeders populate the initial reference data required by CivicTrack.
+
+Database migrations are not automatically executed whenever the backend starts.
+
+They must be applied deliberately as part of the deployment process.
+
+Production migration command:
 
 ```bash
-docker pull ghcr.io/seth-agyei/civic-track-backend:latest
-docker pull ghcr.io/seth-agyei/civic-track-frontend:latest
+npx sequelize-cli db:migrate --env production
 ```
 
-For a reproducible build, replace `latest` with a published `sha-<commit-sha>` or release tag such as `v1.0.0`.
-
-If a package is private, authenticate with a GitHub token that has package read access:
+Production seeder command:
 
 ```bash
-echo YOUR_GITHUB_TOKEN | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
+npx sequelize-cli db:seed:all --env production
 ```
 
-Do not commit the token or put it in shell history. Use an appropriately scoped token and keep it in a secure secret manager.
+### 7.1 Production Database Initialization
 
-## 6. Production runtime configuration
+The Render PostgreSQL database was initialized using 13 successful migrations.
 
-Deploy the frontend and backend as separate container services when using a platform such as Render.
+The initial seeders created the following reference data:
 
-### Backend service
+| Reference Data | Records |
+|---|---:|
+| Roles | 3 |
+| Departments | 6 |
+| Categories | 10 |
+| Total | 19 |
 
-- Image: `ghcr.io/seth-agyei/civic-track-backend:<sha-or-release-tag>`
-- Container port: `7799`
-- Runtime environment variables:
-  - `NODE_ENV=production`
-  - `API_PORT=7799`
-  - `DIALECT=postgres`
-  - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
-  - `API_KEY`
-  - `AUTH_API_JWT_SECRET_KEY`
-  - `CORS_ORIGIN=<frontend-public-origin>`
-  - `TRUST_PROXY_HOPS` set to the number of trusted reverse-proxy hops only when required by the hosting platform.
+The seeded roles are:
+- Citizen
+- Administrator
+- Responsible Department Personnel
 
-Provide the database connection details using the hosting provider's private networking address where available. Do not expose PostgreSQL publicly just to connect the backend. The backend currently tests its database connection before it starts listening, so it will exit if the database is unreachable or the credentials are invalid.
+The seeded departments are:
+- Roads and Bridges
+- Street Lighting
+- Water and Sewerage
+- Waste Management
+- Drainage
+- Municipal Works
 
-The backend Dockerfile does not run database migrations automatically. Apply the project's Sequelize migrations as a controlled deployment step before relying on schema changes. Do not assume that creating a managed PostgreSQL instance also creates the CivicTrack schema or seed data.
+Categories are associated with their respective departments.
 
-### Frontend service
+## 8. Administrator Account Initialization
 
-- Image: `ghcr.io/seth-agyei/civic-track-frontend:<same-sha-or-release-tag>`
-- Container port: `80`
-- Configure the GitHub repository variable `VITE_API_BASE_URL` to the backend's public API base URL before the image is built.
-- Configure backend `CORS_ORIGIN` to the frontend's public origin.
+The initial Administrator account is created using the backend script:
 
-The frontend image is static Nginx content. Its API URL is compiled into the Vite build, not read dynamically by Nginx at container startup.
+`Backend/src/scripts/createAdmin.js`
 
-### Render considerations
-
-Create separate Render services for the backend and frontend using their respective Docker images. Configure the backend service's port and secret runtime environment variables in Render. Configure the frontend build URL in the GitHub repository variable, then rebuild/publish the frontend image. Ensure the frontend's public origin is allowed by backend CORS.
-
-Render does not automatically deploy a GHCR image merely because it was published. Configure the service to use the image registry and image reference supported by the selected Render plan and workflow. If the GHCR package is private, configure registry credentials in the hosting platform. Verify current Render support for private GHCR image credentials and deployment hooks in the Render dashboard/docs before enabling automatic deployment.
-
-A managed PostgreSQL database must be provisioned separately. Use its private connection details in the backend service. Persistent database storage is managed by the database provider; the frontend container itself serves immutable static files and does not require a persistent volume.
-
-## 7. Production Compose
-
-This repository currently has no Compose application definition. A production Compose file is therefore not added: a partial file containing only frontend and backend would require inventing database service, secrets, migration, networking, and health-check policy. On a hosting platform with separate services, configure the two published images independently as described above. If Compose orchestration is introduced later, it should reference immutable SHA or release tags and consume secrets from the deployment environment rather than committing credentials.
-
-## 8. Local verification
-
-From the repository root:
+Run the script from the Backend directory:
 
 ```bash
-docker build -t civictrack-backend:local ./Backend
-docker build --build-arg VITE_API_BASE_URL=http://localhost:7799/api/v1 -t civictrack-frontend:local ./Frontend
+node src/scripts/createAdmin.js
 ```
 
-Frontend quality checks:
+The script interactively collects the Administrator's account details, identifies the Administrator role and hashes the password before saving the account.
+
+Administrator credentials must be supplied securely.
+
+They must not be committed to the repository or included in project documentation.
+
+Department Personnel accounts are created and managed by Administrators through the application. They are not created through public self-registration.
+
+## 9. Render Production Deployment
+
+CivicTrack is deployed to Render using separate frontend, backend and PostgreSQL services.
+
+### 9.1 Production Services
+
+| Component | Render Service | Production URL / Details |
+|---|---|---|
+| Frontend | `civictrack-frontend` | https://civictrack-frontend-095g.onrender.com |
+| Backend | `civictrack-backend` | https://civictrack-backend-4lpq.onrender.com |
+| Database | `civictrack-db` | Managed PostgreSQL |
+| Database name | — | `civictrack_db_huu0` |
+| Region | — | Frankfurt |
+
+### 9.2 Frontend Production Configuration
+
+The frontend is configured to communicate with the production backend using:
+
+```env
+VITE_API_BASE_URL=https://civictrack-backend-4lpq.onrender.com/api/v1
+```
+
+This variable is configured in the Render frontend service environment settings.
+
+Because Vite variables are build-time values, a new frontend build and deployment are required when the API URL changes.
+
+### 9.3 Backend Production Configuration
+
+The backend runs as a separate Render service.
+
+Its production configuration includes:
+
+```env
+NODE_ENV=production
+API_PORT=7799
+DIALECT=postgres
+DB_PORT=5432
+DB_SSL=true
+CORS_ORIGIN=https://civictrack-frontend-095g.onrender.com
+```
+
+The actual database hostname, database username, password and authentication secrets are configured securely in Render.
+
+The backend connects to the PostgreSQL service through Render's private database connection.
+
+The Sequelize connection configuration supports optional SSL when `DB_SSL=true`.
+
+### 9.4 Production Database Setup
+
+The production PostgreSQL database was initialized by applying the Sequelize migrations and seeders.
+
+The 13 migrations and three seeders completed successfully.
+
+The production database was verified to contain:
+- 3 roles.
+- 6 departments.
+- 10 categories.
+
+Database migrations and seeders are controlled deployment operations and should not be run automatically on every application startup.
+
+### 9.5 Production Administrator Setup
+
+The initial production Administrator account was created using:
 
 ```bash
-cd Frontend
-npm ci
+node src/scripts/createAdmin.js
+```
+
+The script was executed with the production database environment configured securely.
+
+The Administrator account was subsequently used to verify production authentication and management functionality.
+
+### 9.6 Production Verification
+
+Production testing confirmed successful operation of the following:
+
+- Administrator login and dashboard.
+- Department management.
+- Category management.
+- Citizen registration and login.
+- Citizen dashboard.
+- Report submission.
+- Report tracking.
+- Citizen profile.
+- Department Personnel login and dashboard.
+- Assigned report management.
+- Report status updates.
+- Cross-role report workflow.
+
+The complete report lifecycle was tested:
+
+1. A Citizen submits an infrastructure report.
+2. An Administrator views the submitted report.
+3. The Administrator assigns the report to a department.
+4. Responsible Department Personnel views the assigned report.
+5. Department Personnel updates the report status.
+6. The Citizen tracks the updated report status.
+
+### 9.7 Outstanding Production Features
+
+The following features remain outstanding in the production deployment:
+
+| Feature | Production Status |
+|---|---|
+| Report photo upload | Not available |
+| Notifications | Not available |
+
+These features require further implementation and production verification.
+
+Detailed results are recorded in:
+
+`Docs/testing/system-test-results.md`
+
+## 10. Deployment Security and Maintenance
+
+The following practices must be maintained:
+
+- Keep database credentials and application secrets out of source control.
+- Store production environment variables securely in Render.
+- Never commit `.env` files or temporary credential files.
+- Use HTTPS for production frontend and backend communication.
+- Keep the backend CORS configuration aligned with the deployed frontend origin.
+- Apply database migrations deliberately.
+- Verify database connectivity after deployment changes.
+- Rebuild the frontend when Vite build-time environment variables change.
+- Verify application functionality after production deployments.
+- Keep dependencies and Docker base images updated.
+- Complete and test outstanding features before declaring full feature completion.
+
+## 11. Local Verification
+
+Before submitting frontend changes, run the required checks from the `Frontend` directory:
+
+```bash
 npm run lint
 npm run build
 ```
 
-Backend dependency and syntax checks:
+Backend changes should also be validated using the project's available dependency installation and syntax-checking procedures.
 
-```bash
-cd Backend
-npm ci
-find src -type f -name "*.js" -print0 | xargs -0 -r -n1 node --check
-```
+Docker images should be built and tested before being considered ready for deployment.
 
-To publish a release, create and push a version tag after the corresponding commit has passed validation:
+## 12. Deployment Summary
 
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+CivicTrack uses Docker and GitHub Actions to support containerized application builds and automated validation.
 
-Check the GitHub Actions run and confirm both backend and frontend package tags in GHCR before using the release images.
+GitHub Container Registry stores the published frontend and backend images.
+
+Render hosts the production frontend, backend and PostgreSQL database.
+
+Production deployment has been completed, and the core application workflow has been verified across the Administrator, Citizen and Responsible Department Personnel roles.
+
+Report photo upload and notifications remain outstanding and must be completed before the platform can be considered fully feature-complete.

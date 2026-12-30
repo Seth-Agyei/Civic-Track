@@ -1,45 +1,50 @@
+
 // Import the Sequelize constructor
 import { Sequelize } from 'sequelize';
 
 // Import config settings
 import { config } from '../config/config.js';
 
-// Create a new instance of Sequelize with the provided credentials and options
+// Create a new Sequelize instance
 export const sequelize = new Sequelize(
   config.dbName,
   config.dbUser,
   config.dbPassword,
   {
-    // Specify the database host
+    // Database connection settings
     host: config.dbHost,
-    // Specify the database port
     port: config.dbPort,
-    // Specify the dialect as PostgreSQL
     dialect: config.dialect,
-    // Enable logging of SQL queries to console
-    logging: console.log,
-    // Set the timezone to (UTC+0)
+
+    // Enable SQL query logging in development only
+    logging: config.env === 'production' ? false : console.log,
+
+    // Set timezone to UTC
     dialectOptions: {
-      timezone: '+00:00'
-    }
+      timezone: '+00:00',
+
+      // Enable SSL when DB_SSL=true
+      ...(process.env.DB_SSL === 'true'
+        ? {
+            ssl: {
+              require: true,
+              rejectUnauthorized: false,
+            },
+          }
+        : {}),
+    },
   }
 );
 
-
+// Test database connection
 export const testConnection = async () => {
   try {
-    // attempt to authenticate the connection
     await sequelize.authenticate();
+
     console.log('Connection has been established successfully.');
   } catch (err) {
-    // Log an error message if the connections fails
-    console.error('Impossible to connect the database:', err);
+    console.error('Impossible to connect to the database:', err);
 
-
-    // Pass the error back to the calling function
     throw err;
-
   }
-
-
 };
